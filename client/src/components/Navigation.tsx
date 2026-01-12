@@ -3,11 +3,14 @@ import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from "lucide-react";
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/contexts/LanguageContext';
+import LanguageSelector from './LanguageSelector';
 
 export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [location] = useLocation();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -21,10 +24,10 @@ export default function Navigation() {
   }, [location]);
 
   const navLinks = [
-    { name: "Home", path: "/" },
-    { name: "Work", path: "/#work" },
-    { name: "About", path: "/#about" },
-    { name: "Contact", path: "/#contact" },
+    { name: t.nav.home, path: "/" },
+    { name: t.nav.work, path: "/#work" },
+    { name: t.nav.about, path: "/#about" },
+    { name: t.nav.contact, path: "/#contact" },
   ];
 
   return (
@@ -36,11 +39,11 @@ export default function Navigation() {
         )}
       >
         <Link href="/" className="text-2xl font-display font-bold tracking-tighter hover:text-primary transition-colors">
-          LN.DEV
+          VINICIUS.DEV
         </Link>
 
         {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden md:flex items-center gap-4">
           {navLinks.map((link) => (
             <a 
               key={link.name} 
@@ -51,11 +54,12 @@ export default function Navigation() {
               <span className="absolute -bottom-1 left-0 w-0 h-[1px] bg-primary transition-all duration-300 group-hover:w-full" />
             </a>
           ))}
+          <LanguageSelector />
           <a 
             href="mailto:contact@example.com" 
             className="px-5 py-2 border border-primary text-primary font-mono text-xs uppercase tracking-widest hover:bg-primary hover:text-black transition-all"
           >
-            Hire Me
+            {t.nav.hireMe}
           </a>
         </div>
 
@@ -87,6 +91,9 @@ export default function Navigation() {
                 {link.name}
               </a>
             ))}
+            <div className="mt-8">
+              <LanguageSelector />
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

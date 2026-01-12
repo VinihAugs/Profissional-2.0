@@ -1,9 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { api, type MessageInput } from "@shared/routes";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function useContact() {
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   return useMutation({
     mutationFn: async (data: MessageInput) => {
@@ -18,20 +20,20 @@ export function useContact() {
           const error = api.contact.create.responses[400].parse(await res.json());
           throw new Error(error.message);
         }
-        throw new Error("Failed to send message");
+        throw new Error(t.toast.failedToSend);
       }
       return api.contact.create.responses[201].parse(await res.json());
     },
     onSuccess: () => {
       toast({
-        title: "Message sent!",
-        description: "Thanks for reaching out. I'll get back to you soon.",
+        title: t.toast.messageSent,
+        description: t.toast.messageSentDescription,
         variant: "default",
       });
     },
     onError: (error: Error) => {
       toast({
-        title: "Error",
+        title: t.toast.error,
         description: error.message,
         variant: "destructive",
       });

@@ -15,6 +15,7 @@ import ProjectCard from '@/components/ProjectCard';
 import SectionHeading from '@/components/SectionHeading';
 import { useProjects } from '@/hooks/use-projects';
 import { useContact } from '@/hooks/use-contact';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { insertMessageSchema } from '@shared/schema';
 
 // Images
@@ -27,6 +28,7 @@ export default function Home() {
   const { data: projects, isLoading } = useProjects();
   const contactMutation = useContact();
   const [, setLocation] = useLocation();
+  const { t } = useLanguage();
 
   // Initialize Lenis Smooth Scroll
   useEffect(() => {
@@ -96,17 +98,17 @@ export default function Home() {
           <h1 className="font-display font-bold uppercase tracking-tighter leading-[0.85] mb-8">
             <div className="overflow-hidden">
               <span className="hero-text block text-[12vw] md:text-[10vw] lg:text-[130px] text-white mix-blend-difference">
-                Frontend
+                {t.hero.frontend}
               </span>
             </div>
             <div className="overflow-hidden">
               <span className="hero-text block text-[12vw] md:text-[10vw] lg:text-[130px] text-primary italic pr-4">
-                Developer
+                {t.hero.developer}
               </span>
             </div>
             <div className="overflow-hidden">
               <span className="hero-text block text-[5vw] md:text-[3vw] lg:text-[40px] font-mono tracking-widest text-muted-foreground mt-4">
-                Creating immersive web experiences
+                {t.hero.subtitle}
               </span>
             </div>
           </h1>
@@ -136,7 +138,7 @@ export default function Home() {
         <div className="marquee-inner whitespace-nowrap flex gap-8">
           {[...Array(10)].map((_, i) => (
             <span key={i} className="text-4xl md:text-6xl font-display font-bold uppercase tracking-tight">
-              Creative Development • WebGL • React • TypeScript • 
+              {t.marquee.text}
             </span>
           ))}
         </div>
@@ -144,11 +146,11 @@ export default function Home() {
 
       {/* WORK SECTION */}
       <section id="work" className="py-24 md:py-40 px-6 md:px-12 max-w-7xl mx-auto relative z-10">
-        <SectionHeading subtitle="Selected Works" title="Featured Projects" />
+        <SectionHeading subtitle={t.work.subtitle} title={t.work.title} />
         
         <div className="mt-12">
           {isLoading ? (
-            <div className="text-center py-20 font-mono text-muted-foreground">Loading projects...</div>
+            <div className="text-center py-20 font-mono text-muted-foreground">{t.work.loading}</div>
           ) : (
             projects?.map((project, index) => (
               <ProjectCard key={project.id} project={project} index={index} />
@@ -160,7 +162,7 @@ export default function Home() {
       {/* ABOUT SECTION */}
       <section id="about" className="py-24 md:py-40 bg-secondary/30 relative">
         <div className="px-6 md:px-12 max-w-7xl mx-auto">
-          <SectionHeading subtitle="Who I Am" title="About Me" />
+          <SectionHeading subtitle={t.about.subtitle} title={t.about.title} />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
             <div className="relative group">
@@ -172,15 +174,15 @@ export default function Home() {
 
             <div className="font-sans text-lg md:text-xl leading-relaxed text-muted-foreground space-y-8">
               <p>
-                <span className="text-primary font-bold text-2xl">Hello!</span> I'm a passionate Frontend Developer who bridges the gap between design and engineering. I specialize in building highly performant, accessible, and beautiful web applications.
+                <span className="text-primary font-bold text-2xl">{t.about.greeting}</span> {t.about.description1}
               </p>
               <p>
-                My approach combines clean code practices with creative visual implementation. Whether it's a complex dashboard or an immersive marketing site, I obsess over the details that make an experience feel "premium".
+                {t.about.description2}
               </p>
               
               <div className="grid grid-cols-2 gap-8 pt-8 border-t border-white/10">
                 <div>
-                  <h4 className="font-display text-white mb-2">Tech Stack</h4>
+                  <h4 className="font-display text-white mb-2">{t.about.techStack}</h4>
                   <ul className="space-y-1 font-mono text-sm">
                     <li>React / Next.js</li>
                     <li>TypeScript</li>
@@ -189,12 +191,12 @@ export default function Home() {
                   </ul>
                 </div>
                 <div>
-                  <h4 className="font-display text-white mb-2">Services</h4>
+                  <h4 className="font-display text-white mb-2">{t.about.services}</h4>
                   <ul className="space-y-1 font-mono text-sm">
-                    <li>Frontend Architecture</li>
-                    <li>UI/UX Implementation</li>
-                    <li>Performance Tuning</li>
-                    <li>Creative Coding</li>
+                    <li>{t.about.frontendArchitecture}</li>
+                    <li>{t.about.uiImplementation}</li>
+                    <li>{t.about.performanceTuning}</li>
+                    <li>{t.about.creativeCoding}</li>
                   </ul>
                 </div>
               </div>
@@ -207,9 +209,9 @@ export default function Home() {
       <section id="contact" className="py-24 md:py-40 px-6 md:px-12 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
           <div>
-            <SectionHeading subtitle="Get in Touch" title="Let's Talk" />
+            <SectionHeading subtitle={t.contact.subtitle} title={t.contact.title} />
             <p className="text-xl text-muted-foreground mb-12 max-w-md">
-              Have a project in mind? Looking for a developer who cares about the details? Let's create something extraordinary together.
+              {t.contact.description}
             </p>
             
             <a 
@@ -224,11 +226,11 @@ export default function Home() {
           <div className="bg-secondary/50 p-8 md:p-12 rounded-3xl border border-white/5 backdrop-blur-sm">
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <div className="space-y-2">
-                <label className="text-sm font-mono uppercase tracking-widest text-muted-foreground">Name</label>
+                <label className="text-sm font-mono uppercase tracking-widest text-muted-foreground">{t.contact.name}</label>
                 <input 
                   {...form.register("name")}
                   className="w-full bg-background border-b border-white/20 p-4 text-lg focus:border-primary focus:outline-none transition-colors"
-                  placeholder="John Doe"
+                  placeholder={t.contact.namePlaceholder}
                 />
                 {form.formState.errors.name && (
                   <span className="text-red-500 text-sm">{form.formState.errors.name.message}</span>
@@ -236,11 +238,11 @@ export default function Home() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-mono uppercase tracking-widest text-muted-foreground">Email</label>
+                <label className="text-sm font-mono uppercase tracking-widest text-muted-foreground">{t.contact.email}</label>
                 <input 
                   {...form.register("email")}
                   className="w-full bg-background border-b border-white/20 p-4 text-lg focus:border-primary focus:outline-none transition-colors"
-                  placeholder="john@example.com"
+                  placeholder={t.contact.emailPlaceholder}
                 />
                 {form.formState.errors.email && (
                   <span className="text-red-500 text-sm">{form.formState.errors.email.message}</span>
@@ -248,12 +250,12 @@ export default function Home() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-mono uppercase tracking-widest text-muted-foreground">Message</label>
+                <label className="text-sm font-mono uppercase tracking-widest text-muted-foreground">{t.contact.message}</label>
                 <textarea 
                   {...form.register("message")}
                   rows={4}
                   className="w-full bg-background border-b border-white/20 p-4 text-lg focus:border-primary focus:outline-none transition-colors resize-none"
-                  placeholder="Tell me about your project..."
+                  placeholder={t.contact.messagePlaceholder}
                 />
                 {form.formState.errors.message && (
                   <span className="text-red-500 text-sm">{form.formState.errors.message.message}</span>
@@ -265,7 +267,7 @@ export default function Home() {
                 disabled={contactMutation.isPending}
                 className="w-full py-4 bg-primary text-black font-display font-bold uppercase tracking-widest hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-8"
               >
-                {contactMutation.isPending ? "Sending..." : "Send Message"}
+                {contactMutation.isPending ? t.contact.sending : t.contact.sendMessage}
               </button>
             </form>
           </div>
@@ -274,8 +276,8 @@ export default function Home() {
 
       {/* FOOTER */}
       <footer className="py-12 border-t border-white/10 px-6 md:px-12 text-center md:text-left flex flex-col md:flex-row justify-between items-center text-muted-foreground font-mono text-sm">
-        <p>&copy; {new Date().getFullYear()} Portfolio. All rights reserved.</p>
-        <p>Built with React, Three.js & GSAP.</p>
+        <p>&copy; {new Date().getFullYear()} {t.footer.copyright}</p>
+        <p>{t.footer.built}</p>
       </footer>
     </div>
   );
