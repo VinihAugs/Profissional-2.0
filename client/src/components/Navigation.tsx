@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X } from "lucide-react";
+import { Menu, X, Briefcase } from "lucide-react";
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/contexts/LanguageContext';
 import LanguageSelector from './LanguageSelector';
@@ -38,7 +38,8 @@ export default function Navigation() {
           scrolled && "py-4 bg-background/50 backdrop-blur-md border-b border-white/5"
         )}
       >
-        <Link href="/" className="text-2xl font-display font-bold tracking-tighter hover:text-primary transition-colors">
+        <Link href="/" className="flex items-center gap-2 text-2xl font-display font-bold tracking-tighter hover:text-primary transition-colors">
+          <Briefcase size={24} className="text-primary" />
           VINICIUS.DEV
         </Link>
 

@@ -49,7 +49,7 @@ export const translations = {
       sendMessage: 'Send Message',
     },
     footer: {
-      copyright: 'Portfolio. All rights reserved.',
+      copyright: 'Developer 2.0. All rights reserved.',
       built: 'Built with React, Three.js & GSAP.',
     },
     toast: {
@@ -107,7 +107,7 @@ export const translations = {
       sendMessage: 'Enviar Mensagem',
     },
     footer: {
-      copyright: 'Portfolio. Todos os direitos reservados.',
+      copyright: 'Developer 2.0. Todos os direitos reservados.',
       built: 'Construído com React, Three.js & GSAP.',
     },
     toast: {
