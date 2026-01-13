@@ -84,21 +84,12 @@ async function seedDatabase() {
     });
 
     await storage.createProject({
-      title: "Calamidade",
-      description: "Aplicação web moderna com recursos avançados",
-      tech: ["React", "TypeScript", "Vite"],
-      link: "https://calamidade.vercel.app",
-      repo: "#",
-      imageUrl: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=800"
-    });
-
-    await storage.createProject({
-      title: "The Hogwarts Archive",
-      description: "Plataforma dedicada ao universo de Harry Potter, oferecendo uma coleção abrangente de informações sobre personagens, feitiços e muito mais",
-      tech: ["React", "TypeScript", "Next.js"],
-      link: "https://hppage.vercel.app",
-      repo: "#",
-      imageUrl: "https://images.unsplash.com/photo-1606041008023-472dfb5e530f?auto=format&fit=crop&q=80&w=800"
+      title: "Portfólio Profissional (Versão Antiga)",
+      description: "Portfólio profissional desenvolvido como projeto anterior que serviu de base e inspiração para o portfólio atual. Desenvolvido com Clean Architecture e princípios SOLID, este projeto demonstra conhecimentos avançados em React, TypeScript e design moderno. O projeto anterior foi fundamental para estruturar as bases arquiteturais e definir a identidade visual que posteriormente evoluiu para a versão atual do portfólio, representando uma importante etapa na evolução técnica e profissional.",
+      tech: ["React", "TypeScript", "Vite", "Tailwind CSS", "Framer Motion", "React Router", "Lucide React"],
+      link: "https://projeto-profissional.vercel.app",
+      repo: "https://github.com/VinihAugs/projeto_profissional",
+      imageUrl: "/profissional.png"
     });
   }
 }
