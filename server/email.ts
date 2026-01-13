@@ -36,8 +36,11 @@ export async function sendContactEmail({ name, email, message }: SendEmailParams
       user: smtpUser,
       pass: smtpPass,
     },
+    connectionTimeout: 20000, // 20 segundos
+    greetingTimeout: 10000,   // 10 segundos
+    socketTimeout: 20000,     // 20 segundos
     tls: {
-      rejectUnauthorized: false, // Para desenvolvimento/produção com certificados auto-assinados
+      rejectUnauthorized: false,
     },
   });
   console.log('📧 Transporter criado, verificando conexão...');
