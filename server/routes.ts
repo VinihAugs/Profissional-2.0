@@ -32,8 +32,12 @@ export async function registerRoutes(
         name: input.name,
         email: input.email,
         message: input.message,
-      }).catch((error) => {
-        console.error('Erro ao enviar email (não crítico):', error);
+      }).catch((error: any) => {
+        console.error('❌ Erro ao enviar email (não crítico, mensagem salva no banco):');
+        console.error('  Erro:', error?.message || error);
+        if (error?.code) {
+          console.error('  Código:', error.code);
+        }
       });
       
       res.status(201).json(message);

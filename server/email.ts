@@ -32,6 +32,9 @@ export async function sendContactEmail({ name, email, message }: SendEmailParams
       user: smtpUser,
       pass: smtpPass,
     },
+    tls: {
+      rejectUnauthorized: false, // Para desenvolvimento/produção com certificados auto-assinados
+    },
   });
 
   const mailOptions = {
@@ -60,10 +63,24 @@ ${message}
   };
 
   try {
-    await transporter.sendMail(mailOptions);
-    console.log(`Email enviado com sucesso para ${recipientEmail}`);
-  } catch (error) {
-    console.error('Erro ao enviar email:', error);
+    // Verificar conexão antes de enviar
+    await transporter.verify();
+    console.log('✓ Servidor SMTP verificado e pronto');
+    
+    const info = await transporter.sendMail(mailOptions);
+    console.log(`✓ Email enviado com sucesso para ${recipientEmail}`);
+    console.log(`  Message ID: ${info.messageId}`);
+    console.log(`  Response: ${info.response}`);
+  } catch (error: any) {
+    console.error('❌ Erro ao enviar email:');
+    console.error('  Tipo:', error?.code || error?.name || 'Unknown');
+    console.error('  Mensagem:', error?.message || error);
+    if (error?.response) {
+      console.error('  Resposta do servidor:', error.response);
+    }
+    if (error?.command) {
+      console.error('  Comando SMTP:', error.command);
+    }
     throw error;
   }
 }
