@@ -68,10 +68,7 @@ ${message}
   };
 
   try {
-    // Verificar conexão antes de enviar
-    await transporter.verify();
-    console.log('✓ Servidor SMTP verificado e pronto');
-    
+    console.log('📧 Tentando enviar email...');
     const info = await transporter.sendMail(mailOptions);
     console.log(`✓ Email enviado com sucesso para ${recipientEmail}`);
     console.log(`  Message ID: ${info.messageId}`);
@@ -86,6 +83,10 @@ ${message}
     if (error?.command) {
       console.error('  Comando SMTP:', error.command);
     }
+    if (error?.responseCode) {
+      console.error('  Código de resposta:', error.responseCode);
+    }
+    console.error('  Stack:', error?.stack);
     throw error;
   }
 }

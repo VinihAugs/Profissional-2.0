@@ -34,10 +34,11 @@ export async function registerRoutes(
         message: input.message,
       }).catch((error: any) => {
         console.error('❌ Erro ao enviar email (não crítico, mensagem salva no banco):');
-        console.error('  Erro:', error?.message || error);
-        if (error?.code) {
-          console.error('  Código:', error.code);
-        }
+        console.error('  Erro completo:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
+        console.error('  Message:', error?.message);
+        console.error('  Code:', error?.code);
+        console.error('  Response:', error?.response);
+        console.error('  Stack:', error?.stack);
       });
       
       res.status(201).json(message);
