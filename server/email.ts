@@ -20,13 +20,14 @@ export async function sendContactEmail({ name, email, message }: SendEmailParams
   console.log(`📧 Configuração SMTP: host=${smtpHost}, port=${smtpPort}, user=${smtpUser}, recipient=${recipientEmail}`);
 
   if (!smtpHost || !smtpUser || !smtpPass) {
-    console.log('Email não configurado. Mensagem recebida:');
+    console.log('❌ Email não configurado. Mensagem recebida:');
     console.log(`Nome: ${name}`);
     console.log(`Email: ${email}`);
     console.log(`Mensagem: ${message}`);
     return;
   }
 
+  console.log('📧 Criando transporter SMTP...');
   const transporter = nodemailer.createTransport({
     host: smtpHost,
     port: smtpPort,
@@ -39,6 +40,7 @@ export async function sendContactEmail({ name, email, message }: SendEmailParams
       rejectUnauthorized: false, // Para desenvolvimento/produção com certificados auto-assinados
     },
   });
+  console.log('📧 Transporter criado, verificando conexão...');
 
   const mailOptions = {
     from: `"Portfolio Contact" <${smtpUser}>`,
