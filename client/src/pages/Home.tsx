@@ -291,14 +291,14 @@ export default function Home() {
               {t.contact.description}
             </p>
             
-            <div className="mb-8">
+            <div className="mb-8 relative z-10">
               <p className="text-lg font-display font-bold mb-6">Contato:</p>
               <div className="flex gap-4">
                 <a 
                   href="https://wa.me/5511942166646" 
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-500 hover:bg-green-600 text-white transition-colors"
+                  className="relative z-10 inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-500 hover:bg-green-600 text-white transition-colors cursor-pointer"
                   aria-label="WhatsApp"
                 >
                   <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -309,7 +309,7 @@ export default function Home() {
                   href="https://github.com/VinihAugs" 
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors"
+                  className="relative z-10 inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors cursor-pointer"
                   aria-label="GitHub"
                 >
                   <Github className="w-6 h-6" />
@@ -318,7 +318,7 @@ export default function Home() {
                   href="https://www.linkedin.com/in/viniciusaugusto3006/" 
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors"
+                  className="relative z-10 inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors cursor-pointer"
                   aria-label="LinkedIn"
                 >
                   <Linkedin className="w-6 h-6" />

@@ -10,6 +10,9 @@ import { createServer } from "http";
 const app = express();
 const httpServer = createServer(app);
 
+// Trust proxy for rate limiting behind Railway/reverse proxy
+app.set('trust proxy', true);
+
 declare module "http" {
   interface IncomingMessage {
     rawBody: unknown;
