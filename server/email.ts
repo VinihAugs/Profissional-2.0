@@ -11,7 +11,10 @@ export async function sendContactEmail({ name, email, message }: SendEmailParams
   const smtpPort = process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT) : 587;
   const smtpUser = process.env.SMTP_USER;
   const smtpPass = process.env.SMTP_PASS;
-  const recipientEmail = process.env.CONTACT_EMAIL || 'vini1542009@gmail.com';
+  if (!process.env.CONTACT_EMAIL) {
+    throw new Error('CONTACT_EMAIL environment variable is required');
+  }
+  const recipientEmail = process.env.CONTACT_EMAIL;
 
   if (!smtpHost || !smtpUser || !smtpPass) {
     console.log('Email não configurado. Mensagem recebida:');
