@@ -16,5 +16,15 @@ if (!process.env.DATABASE_URL) {
 
 console.log("✓ DATABASE_URL is set, initializing database connection...");
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const isProduction = process.env.NODE_ENV === "production";
+
+export const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: isProduction
+    ? {
+        rejectUnauthorized: false, // Necessário para Railway e outras plataformas em nuvem
+      }
+    : false,
+});
+
 export const db = drizzle(pool, { schema });
