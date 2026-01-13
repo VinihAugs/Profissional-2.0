@@ -115,14 +115,14 @@ export default function Home() {
 
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8 mt-12 md:mt-0">
             <div className="flex gap-6 hero-text opacity-0">
-              <a href="https://github.com" target="_blank" className="p-3 border border-white/20 rounded-full hover:bg-white hover:text-black transition-all">
-                <Github size={20} />
-              </a>
-              <a href="https://linkedin.com" target="_blank" className="p-3 border border-white/20 rounded-full hover:bg-white hover:text-black transition-all">
+              <a href="https://www.linkedin.com/in/viniciusaugusto3006/" target="_blank" rel="noopener noreferrer" className="p-3 border border-white/20 rounded-full hover:bg-white hover:text-black transition-all">
                 <Linkedin size={20} />
               </a>
-              <a href="https://twitter.com" target="_blank" className="p-3 border border-white/20 rounded-full hover:bg-white hover:text-black transition-all">
+              <a href="https://www.instagram.com/viniciusaugst_/" target="_blank" rel="noopener noreferrer" className="p-3 border border-white/20 rounded-full hover:bg-white hover:text-black transition-all">
                 <Twitter size={20} />
+              </a>
+              <a href="https://wa.me/5511942166646" target="_blank" rel="noopener noreferrer" className="p-3 border border-white/20 rounded-full hover:bg-white hover:text-black transition-all">
+                <Mail size={20} />
               </a>
             </div>
 
@@ -157,6 +157,28 @@ export default function Home() {
             ))
           )}
         </div>
+
+        {/* Links Adicionais */}
+        <div className="mt-16 pt-12 border-t border-white/10 flex flex-col md:flex-row gap-8 items-center justify-center md:justify-between">
+          <a 
+            href="https://projeto-profissional.vercel.app/projects" 
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-lg font-bold uppercase tracking-widest hover:text-primary transition-colors"
+          >
+            Ver mais sites em repositório
+          </a>
+          
+          <a 
+            href="https://github.com/VinihAugs" 
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 text-lg font-bold uppercase tracking-widest hover:text-primary transition-colors"
+          >
+            <Github className="w-6 h-6" />
+            Perfil
+          </a>
+        </div>
       </section>
 
       {/* ABOUT SECTION */}
@@ -180,24 +202,79 @@ export default function Home() {
                 {t.about.description2}
               </p>
               
-              <div className="grid grid-cols-2 gap-8 pt-8 border-t border-white/10">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8 border-t border-white/10">
                 <div>
-                  <h4 className="font-display text-white mb-2">{t.about.techStack}</h4>
-                  <ul className="space-y-1 font-mono text-sm">
-                    <li>React / Next.js</li>
-                    <li>TypeScript</li>
-                    <li>TailwindCSS</li>
-                    <li>WebGL / Three.js</li>
-                  </ul>
+                  <h4 className="font-display text-white mb-4">{t.about.techStack}</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {['React', 'Next.js', 'TypeScript', 'React Native', 'Redux', 'Tailwind', 'Material UI', 'Node.js', 'MongoDB', 'PostgreSQL'].map((tech) => (
+                      <span key={tech} className="px-3 py-1 bg-primary/10 text-primary text-xs font-mono rounded-full border border-primary/20">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
                 </div>
                 <div>
-                  <h4 className="font-display text-white mb-2">{t.about.services}</h4>
-                  <ul className="space-y-1 font-mono text-sm">
-                    <li>{t.about.frontendArchitecture}</li>
-                    <li>{t.about.uiImplementation}</li>
-                    <li>{t.about.performanceTuning}</li>
-                    <li>{t.about.creativeCoding}</li>
+                  <h4 className="font-display text-white mb-4">{t.about.services}</h4>
+                  <ul className="space-y-2 font-mono text-sm">
+                    <li className="flex items-center gap-2">
+                      <span className="text-primary">▹</span>
+                      {t.about.frontendArchitecture}
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="text-primary">▹</span>
+                      {t.about.uiImplementation}
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="text-primary">▹</span>
+                      {t.about.performanceTuning}
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="text-primary">▹</span>
+                      {t.about.creativeCoding}
+                    </li>
                   </ul>
+                </div>
+              </div>
+              
+              <div className="pt-8 border-t border-white/10">
+                <h4 className="font-display text-white mb-4">{t.about.education}</h4>
+                <p className="text-sm text-muted-foreground mb-6">
+                  <strong className="text-primary">Análise e Desenvolvimento de Sistemas</strong> - FATEC São Paulo (2020-2025)
+                </p>
+                
+                <h4 className="font-display text-white mb-4">{t.about.certifications}</h4>
+                <div className="space-y-3 text-sm text-muted-foreground">
+                  <div>
+                    <p className="text-primary font-semibold mb-1">DIO (Digital Innovation One)</p>
+                    <ul className="space-y-1 ml-4 font-mono text-xs">
+                      <li>• Git e GitHub Focado em PullRequest (ago 2025)</li>
+                      <li>• Formação ChatGPT for Devs (ago 2025)</li>
+                      <li>• Formação Github Certification (ago 2025)</li>
+                      <li>• MongoDB - Trabalhando com Bancos não relacionais (jul 2025)</li>
+                      <li>• Act Commands - Seu ChatGPT como Assistente Virtual (jul 2025)</li>
+                      <li>• Introdução ao Tailwind CSS (jul 2025)</li>
+                      <li>• Entendendo a DOM (mar 2025)</li>
+                      <li>• Boas-vindas ao TQI Fullstack Developer (abr 2024)</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <p className="text-primary font-semibold mb-1">SMstudy</p>
+                    <ul className="space-y-1 ml-4 font-mono text-xs">
+                      <li>• Marketing Strategy Fundamentals (mar 2024)</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <p className="text-primary font-semibold mb-1">SCRUMstudy</p>
+                    <ul className="space-y-1 ml-4 font-mono text-xs">
+                      <li>• Scrum Fundamentals Certified (mar 2024)</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <p className="text-primary font-semibold mb-1">AWS (Amazon Web Services)</p>
+                    <ul className="space-y-1 ml-4 font-mono text-xs">
+                      <li>• Getting Started with Cloud Acquisition (mar 2022)</li>
+                    </ul>
+                  </div>
                 </div>
               </div>
             </div>
@@ -215,11 +292,11 @@ export default function Home() {
             </p>
             
             <a 
-              href="mailto:hello@example.com" 
+              href="mailto:vini1542009@gmail.com" 
               className="inline-flex items-center gap-4 text-2xl font-display font-bold hover:text-primary transition-colors mb-4"
             >
               <Mail className="w-8 h-8" />
-              hello@example.com
+              vini1542009@gmail.com
             </a>
           </div>
 

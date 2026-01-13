@@ -57,7 +57,9 @@ export default function Navigation() {
           ))}
           <LanguageSelector />
           <a 
-            href="mailto:contact@example.com" 
+            href="https://www.linkedin.com/in/viniciusaugusto3006/" 
+            target="_blank"
+            rel="noopener noreferrer"
             className="px-5 py-2 border border-primary text-primary font-mono text-xs uppercase tracking-widest hover:bg-primary hover:text-black transition-all"
           >
             {t.nav.hireMe}
