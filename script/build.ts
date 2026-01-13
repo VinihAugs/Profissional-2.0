@@ -45,6 +45,10 @@ async function buildAll() {
     ...Object.keys(pkg.devDependencies || {}),
   ];
   const externals = allDeps.filter((dep) => !allowlist.includes(dep));
+  
+  // pg-native é uma dependência opcional do pg que não deve ser empacotada
+  // Adicionar explicitamente para evitar problemas em ambientes onde não está disponível
+  externals.push("pg-native");
 
   await esbuild({
     entryPoints: ["server/index.ts"],
