@@ -4,21 +4,20 @@ import { Language, translations } from '@/lib/i18n';
 type LanguageContextType = {
   language: Language;
   setLanguage: (lang: Language) => void;
-  t: typeof translations.en;
+  t: typeof translations.en | typeof translations.pt;
 };
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(() => {
-    // Get from localStorage or default to browser language
+    // Get from localStorage or default to English
     const saved = localStorage.getItem('language') as Language;
     if (saved && (saved === 'en' || saved === 'pt')) {
       return saved;
     }
-    // Check browser language
-    const browserLang = navigator.language.split('-')[0];
-    return browserLang === 'pt' ? 'pt' : 'en';
+    // Default to English
+    return 'en';
   });
 
   useEffect(() => {
