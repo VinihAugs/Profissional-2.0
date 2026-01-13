@@ -7,6 +7,7 @@ interface SendEmailParams {
 }
 
 export async function sendContactEmail({ name, email, message }: SendEmailParams) {
+  console.log('📧 Tentando enviar email de contato...');
   const smtpHost = process.env.SMTP_HOST;
   const smtpPort = process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT) : 587;
   const smtpUser = process.env.SMTP_USER;
@@ -15,6 +16,8 @@ export async function sendContactEmail({ name, email, message }: SendEmailParams
     throw new Error('CONTACT_EMAIL environment variable is required');
   }
   const recipientEmail = process.env.CONTACT_EMAIL;
+  
+  console.log(`📧 Configuração SMTP: host=${smtpHost}, port=${smtpPort}, user=${smtpUser}, recipient=${recipientEmail}`);
 
   if (!smtpHost || !smtpUser || !smtpPass) {
     console.log('Email não configurado. Mensagem recebida:');
