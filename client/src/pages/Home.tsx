@@ -77,11 +77,12 @@ export default function Home() {
       delay: 0.5
     });
 
-    // Marquee effect
+    // Marquee effect - velocidade responsiva (mais rápido no mobile)
+    const isMobile = window.innerWidth < 768;
     gsap.to(".marquee-inner", {
       xPercent: -50,
       repeat: -1,
-      duration: 20,
+      duration: isMobile ? 12 : 15, // 12s no mobile, 15s no desktop (antes era 20s)
       ease: "linear",
     });
 
