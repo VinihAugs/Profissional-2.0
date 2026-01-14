@@ -96,5 +96,14 @@ async function seedDatabase() {
       repo: "https://github.com/VinihAugs/projeto_profissional",
       imageUrl: "/profissional.png"
     });
+
+    await storage.createProject({
+      title: "PokéView - Pokédex Interativa",
+      description: "Aplicação web completa e moderna para explorar o universo Pokémon, desenvolvida com tecnologias de ponta. Oferece uma experiência imersiva com busca inteligente por nome ou ID, visualização detalhada de estatísticas através de gráficos interativos, sistema de favoritos persistente com armazenamento em PostgreSQL, e interface totalmente internacionalizada (Português/Inglês). Implementa infinite scroll para carregamento eficiente de centenas de Pokémon, integração com PokeAPI para dados oficiais, e design inspirado na Pokédex clássica Game Boy. Desenvolvido com React, TypeScript, TanStack Query para gerenciamento de estado do servidor, Framer Motion para animações suaves, e Drizzle ORM para type-safe database queries.",
+      tech: ["React", "TypeScript", "Vite", "Express", "PostgreSQL", "Drizzle ORM", "TanStack Query", "Framer Motion", "Recharts", "Tailwind CSS"],
+      link: "https://update-pokedex.vercel.app",
+      repo: "https://github.com/VinihAugs/Pokemon-Viewer",
+      imageUrl: "/pokedex.png"
+    });
   }
 }
