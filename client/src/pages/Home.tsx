@@ -334,6 +334,8 @@ export default function Home() {
                 <label className="text-sm font-mono uppercase tracking-widest text-muted-foreground">{t.contact.name}</label>
                 <input 
                   {...form.register("name")}
+                  type="text"
+                  autoComplete="name"
                   className="w-full bg-background border-b border-white/20 p-4 text-lg focus:border-primary focus:outline-none transition-colors"
                   placeholder={t.contact.namePlaceholder}
                 />
@@ -346,6 +348,8 @@ export default function Home() {
                 <label className="text-sm font-mono uppercase tracking-widest text-muted-foreground">{t.contact.email}</label>
                 <input 
                   {...form.register("email")}
+                  type="email"
+                  autoComplete="email"
                   className="w-full bg-background border-b border-white/20 p-4 text-lg focus:border-primary focus:outline-none transition-colors"
                   placeholder={t.contact.emailPlaceholder}
                 />
