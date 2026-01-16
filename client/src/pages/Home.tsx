@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -147,6 +147,19 @@ export default function Home() {
 
       {/* WORK SECTION */}
       <section id="work" className="py-24 md:py-40 px-6 md:px-12 max-w-7xl mx-auto relative z-10">
+        {/* Secret Button */}
+        <div className="flex flex-col items-center mb-16">
+          <p className="text-muted-foreground text-sm uppercase tracking-widest mb-4 font-mono">
+            {t.work.secretLabel}
+          </p>
+          <Link 
+            href="/secret"
+            className="px-8 py-4 bg-primary text-primary-foreground font-bold uppercase tracking-widest hover:bg-primary/90 transition-all duration-300 hover:scale-105 rounded-sm shadow-lg hover:shadow-primary/50 inline-block text-center"
+          >
+            {t.work.secretButton}
+          </Link>
+        </div>
+
         <SectionHeading subtitle={t.work.subtitle} title={t.work.title} />
         
         <div className="mt-12">

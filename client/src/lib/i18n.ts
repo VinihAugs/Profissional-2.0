@@ -21,6 +21,8 @@ export const translations = {
       subtitle: 'Selected Works',
       title: 'Featured Projects',
       loading: 'Loading projects...',
+      secretLabel: 'There\'s something you need to know...',
+      secretButton: 'Discover the Secret',
     },
     about: {
       subtitle: 'Who I Am',
@@ -85,6 +87,8 @@ export const translations = {
       subtitle: 'Trabalhos Selecionados',
       title: 'Projetos em Destaque',
       loading: 'Carregando projetos...',
+      secretLabel: 'Tem algo que você precisa saber...',
+      secretButton: 'Descubra o Segredo',
     },
     about: {
       subtitle: 'Quem Sou',

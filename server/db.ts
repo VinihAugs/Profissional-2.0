@@ -17,10 +17,18 @@ if (!process.env.DATABASE_URL) {
 console.log("✓ DATABASE_URL is set, initializing database connection...");
 
 const isProduction = process.env.NODE_ENV === "production";
+// Verifica se a DATABASE_URL é de uma plataforma em nuvem (Railway, etc.)
+const isCloudDatabase = process.env.DATABASE_URL?.includes('railway.app') || 
+                        process.env.DATABASE_URL?.includes('amazonaws.com') ||
+                        process.env.DATABASE_URL?.includes('supabase.co') ||
+                        process.env.DATABASE_URL?.includes('neon.tech');
+
+// Usa SSL se for produção OU se for banco em nuvem
+const shouldUseSSL = isProduction || isCloudDatabase;
 
 export const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: isProduction
+  ssl: shouldUseSSL
     ? {
         rejectUnauthorized: false, // Necessário para Railway e outras plataformas em nuvem
       }
