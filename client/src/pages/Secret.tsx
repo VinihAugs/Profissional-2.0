@@ -55,7 +55,7 @@ const FlashlightWall: React.FC = () => {
   return (
     <div 
       ref={containerRef}
-      className="relative w-screen min-h-screen overflow-hidden cursor-none select-none"
+      className="relative w-screen h-screen overflow-hidden cursor-none select-none"
       style={wallStyle}
       onMouseMove={handleMouseMove}
       onTouchMove={handleMouseMove}
@@ -63,104 +63,38 @@ const FlashlightWall: React.FC = () => {
       onMouseLeave={handleMouseLeave}
     >
       {/* Hidden Content Layer: This is behind the mask */}
-      <div className="absolute inset-0 overflow-auto pointer-events-none p-8 md:p-16">
-        <div className="max-w-7xl mx-auto">
-          {/* Header Section */}
-          <div className="text-center mb-16 mt-8">
-            <h1 className="text-6xl md:text-9xl font-black text-white/90 uppercase tracking-tighter mb-4 text-center italic opacity-80">
-              {t.secret.title}
-            </h1>
-            <p className="text-white/60 text-lg md:text-xl font-light tracking-widest uppercase">
-              {t.secret.subtitle}
+      <div className="absolute inset-0 flex flex-col items-center justify-center p-10 pointer-events-none">
+        <h1 className="text-6xl md:text-9xl font-black text-white/90 uppercase tracking-tighter mb-8 text-center italic opacity-80">
+          {t.secret.title}
+        </h1>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 max-w-6xl w-full">
+          <div className="border-l-4 border-yellow-500 pl-6">
+            <h2 className="text-2xl font-bold text-yellow-400 mb-2">{t.secret.card1Title}</h2>
+            <p className="text-gray-400 leading-relaxed">
+              {t.secret.card1Description}
+            </p>
+          </div>
+          
+          <div className="border-l-4 border-blue-500 pl-6">
+            <h2 className="text-2xl font-bold text-blue-400 mb-2">{t.secret.card2Title}</h2>
+            <p className="text-gray-400 leading-relaxed">
+              {t.secret.card2Description}
             </p>
           </div>
 
-          {/* Statistics Section */}
-          <div className="grid grid-cols-3 gap-8 mb-20 max-w-4xl mx-auto">
-            <div className="text-center">
-              <div className="text-5xl md:text-6xl font-black text-yellow-400 mb-2">{t.secret.stats1}</div>
-              <div className="text-gray-400 text-sm uppercase tracking-widest">{t.secret.stats1Label}</div>
-            </div>
-            <div className="text-center">
-              <div className="text-5xl md:text-6xl font-black text-blue-400 mb-2">{t.secret.stats2}</div>
-              <div className="text-gray-400 text-sm uppercase tracking-widest">{t.secret.stats2Label}</div>
-            </div>
-            <div className="text-center">
-              <div className="text-5xl md:text-6xl font-black text-purple-400 mb-2">{t.secret.stats3}</div>
-              <div className="text-gray-400 text-sm uppercase tracking-widest">{t.secret.stats3Label}</div>
-            </div>
+          <div className="border-l-4 border-purple-500 pl-6">
+            <h2 className="text-2xl font-bold text-purple-400 mb-2">{t.secret.card3Title}</h2>
+            <p className="text-gray-400 leading-relaxed">
+              {t.secret.card3Description}
+            </p>
           </div>
-        
-          {/* Main Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12 mb-20">
-            <div className="border-l-4 border-yellow-500 pl-6">
-              <h2 className="text-2xl md:text-3xl font-bold text-yellow-400 mb-4">{t.secret.card1Title}</h2>
-              <p className="text-gray-300 leading-relaxed text-sm md:text-base">
-                {t.secret.card1Description}
-              </p>
-            </div>
-            
-            <div className="border-l-4 border-blue-500 pl-6">
-              <h2 className="text-2xl md:text-3xl font-bold text-blue-400 mb-4">{t.secret.card2Title}</h2>
-              <p className="text-gray-300 leading-relaxed text-sm md:text-base">
-                {t.secret.card2Description}
-              </p>
-            </div>
+        </div>
 
-            <div className="border-l-4 border-purple-500 pl-6">
-              <h2 className="text-2xl md:text-3xl font-bold text-purple-400 mb-4">{t.secret.card3Title}</h2>
-              <p className="text-gray-300 leading-relaxed text-sm md:text-base">
-                {t.secret.card3Description}
-              </p>
-            </div>
-
-            <div className="border-l-4 border-green-500 pl-6">
-              <h2 className="text-2xl md:text-3xl font-bold text-green-400 mb-4">{t.secret.card4Title}</h2>
-              <p className="text-gray-300 leading-relaxed text-sm md:text-base">
-                {t.secret.card4Description}
-              </p>
-            </div>
-
-            <div className="border-l-4 border-pink-500 pl-6">
-              <h2 className="text-2xl md:text-3xl font-bold text-pink-400 mb-4">{t.secret.card5Title}</h2>
-              <p className="text-gray-300 leading-relaxed text-sm md:text-base">
-                {t.secret.card5Description}
-              </p>
-            </div>
-
-            <div className="border-l-4 border-orange-500 pl-6">
-              <h2 className="text-2xl md:text-3xl font-bold text-orange-400 mb-4">{t.secret.card6Title}</h2>
-              <p className="text-gray-300 leading-relaxed text-sm md:text-base">
-                {t.secret.card6Description}
-              </p>
-            </div>
-          </div>
-
-          {/* Quotes Section - Scattered around */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-20">
-            <div className="text-center p-8 bg-black/30 backdrop-blur-sm rounded-lg border border-white/10">
-              <p className="text-white font-mono text-lg md:text-xl italic leading-relaxed">
-                {t.secret.quote1}
-              </p>
-            </div>
-            <div className="text-center p-8 bg-black/30 backdrop-blur-sm rounded-lg border border-white/10">
-              <p className="text-white font-mono text-lg md:text-xl italic leading-relaxed">
-                {t.secret.quote2}
-              </p>
-            </div>
-          </div>
-
-          {/* Additional Quotes */}
-          <div className="max-w-4xl mx-auto mb-20">
-            <div className="text-center p-12 bg-gradient-to-r from-black/40 to-black/20 backdrop-blur-sm rounded-xl border border-white/10">
-              <p className="text-white font-serif text-2xl md:text-3xl italic leading-relaxed mb-4">
-                {t.secret.quote3}
-              </p>
-              <p className="text-white/70 font-mono text-base md:text-lg">
-                {t.secret.quote4}
-              </p>
-            </div>
-          </div>
+        <div className="mt-20 text-center">
+            <p className="text-white font-mono text-xl animate-pulse">
+               {t.secret.quote1}
+            </p>
         </div>
       </div>
 
