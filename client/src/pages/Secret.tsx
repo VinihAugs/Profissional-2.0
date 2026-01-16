@@ -12,6 +12,9 @@ const FlashlightWall: React.FC = () => {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [isInside, setIsInside] = useState(false);
   const [flashlightRadius, setFlashlightRadius] = useState(180);
+  const [isFullLight, setIsFullLight] = useState(false);
+  const [isDisintegrated, setIsDisintegrated] = useState(false);
+  const [lastCommand, setLastCommand] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Ajusta o raio da lanterna baseado no tamanho da tela
@@ -25,6 +28,66 @@ const FlashlightWall: React.FC = () => {
     window.addEventListener('resize', updateRadius);
     return () => window.removeEventListener('resize', updateRadius);
   }, []);
+
+  // --- Voice Recognition Logic ---
+  useEffect(() => {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      console.warn("Speech recognition not supported in this browser.");
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.lang = 'pt-BR';
+    recognition.interimResults = false;
+
+    recognition.onresult = (event: any) => {
+      const transcript = event.results[event.results.length - 1][0].transcript.toLowerCase().trim();
+      console.log("Comando recebido:", transcript);
+
+      // Simple commands
+      if (transcript.includes("acender")) {
+        setIsFullLight(true);
+        setLastCommand(t.secret.voiceFeedback.lumos);
+      } else if (transcript.includes("apagar")) {
+        setIsFullLight(false);
+        setLastCommand(t.secret.voiceFeedback.nox);
+      } 
+      // Harry Potter themed commands
+      else if (transcript.includes("mal feito feito") || transcript.includes("malfeito feito")) {
+        setIsDisintegrated(true);
+        setLastCommand(t.secret.voiceFeedback.mischief);
+      } else if (transcript.includes("juro solenemente") || transcript.includes("nada de bom")) {
+        setIsDisintegrated(false);
+        setLastCommand(t.secret.voiceFeedback.solemnly);
+      }
+
+      // Clear command indicator after a while
+      setTimeout(() => setLastCommand(null), 4000);
+    };
+
+    recognition.onerror = (event: any) => {
+      console.error("Erro no reconhecimento de voz:", event.error);
+      if (event.error !== 'not-allowed') {
+        try { recognition.start(); } catch(e) {}
+      }
+    };
+
+    recognition.onend = () => {
+      try { recognition.start(); } catch(e) {}
+    };
+
+    try {
+      recognition.start();
+    } catch (e) {
+      console.error("Failed to start recognition:", e);
+    }
+
+    return () => {
+      recognition.stop();
+    };
+  }, [t]);
 
   const handleMouseMove = useCallback((e: React.MouseEvent | React.TouchEvent) => {
     let clientX, clientY;
@@ -59,10 +122,21 @@ const FlashlightWall: React.FC = () => {
   // The "Darkness" mask layer
   // It uses a radial gradient that is transparent at the mouse center and dark elsewhere
   const maskStyle: React.CSSProperties = {
-    background: isInside 
-      ? `radial-gradient(circle ${flashlightRadius}px at ${mousePos.x}px ${mousePos.y}px, transparent 0%, rgba(0,0,0,0.98) 80%, rgba(0,0,0,1) 100%)`
-      : 'rgba(0,0,0,1)',
-    transition: isInside ? 'none' : 'background 0.5s ease-out',
+    background: isFullLight 
+      ? 'transparent' 
+      : (isInside 
+          ? `radial-gradient(circle ${flashlightRadius}px at ${mousePos.x}px ${mousePos.y}px, transparent 0%, rgba(0,0,0,0.98) 80%, rgba(0,0,0,1) 100%)`
+          : 'rgba(0,0,0,1)'),
+    transition: (isInside && !isFullLight) ? 'none' : 'background 1.5s ease-in-out',
+  };
+
+  // Content style for disintegration effect
+  const contentStyle: React.CSSProperties = {
+    opacity: isDisintegrated ? 0 : 1,
+    filter: isDisintegrated ? 'blur(40px) brightness(0.5)' : 'blur(0px) brightness(1)',
+    transform: isDisintegrated ? 'scale(0.95) translateY(20px)' : 'scale(1) translateY(0)',
+    transition: 'all 2.8s cubic-bezier(0.4, 0, 0.2, 1)',
+    pointerEvents: 'none',
   };
 
   return (
@@ -76,7 +150,10 @@ const FlashlightWall: React.FC = () => {
       onMouseLeave={handleMouseLeave}
     >
       {/* Hidden Content Layer: This is behind the mask */}
-      <div className="relative min-h-screen flex flex-col items-center justify-center p-10 pointer-events-none">
+      <div 
+        className="relative min-h-screen flex flex-col items-center justify-center p-10 pointer-events-none"
+        style={contentStyle}
+      >
         <h1 className="text-6xl md:text-9xl font-black text-white/90 uppercase tracking-tighter mb-8 text-center italic opacity-80">
           {t.secret.title}
         </h1>
@@ -118,7 +195,7 @@ const FlashlightWall: React.FC = () => {
       />
 
       {/* Decorative Light Glow (The "Bulb" of the flashlight) */}
-      {isInside && (
+      {isInside && !isFullLight && (
         <div 
           className="absolute pointer-events-none z-20 rounded-full bg-white/20 blur-sm"
           style={{ 
@@ -134,12 +211,39 @@ const FlashlightWall: React.FC = () => {
         />
       )}
 
+      {/* Voice Command Feedback Notification */}
+      {lastCommand && (
+        <div className="fixed top-10 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
+          <span className="bg-white/10 backdrop-blur-md text-white px-8 py-3 rounded-full border border-white/20 text-2xl font-serif italic tracking-widest animate-[bounce_1s_infinite]">
+            {lastCommand}
+          </span>
+        </div>
+      )}
+
       {/* Visual Instruction if no mouse has moved yet */}
-      {!isInside && (
+      {!isInside && !isFullLight && (
         <div className="fixed inset-0 flex items-center justify-center pointer-events-none z-30 transition-opacity duration-1000">
-          <div className="text-center bg-black/50 backdrop-blur-sm p-6 rounded-2xl border border-white/10">
-            <p className="text-white text-lg font-light tracking-widest uppercase mb-2">{t.secret.enterDarkness}</p>
-            <p className="text-gray-400 text-sm italic">{t.secret.moveCursor}</p>
+          <div className="text-center bg-black/80 backdrop-blur-xl p-10 rounded-[2rem] border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)] max-w-lg">
+            <p className="text-white text-2xl font-light tracking-[0.2em] uppercase mb-8 border-b border-white/10 pb-4">{t.secret.voiceCommands.title}</p>
+            <div className="space-y-6 text-left">
+              <div className="flex flex-col">
+                <span className="text-yellow-400 font-bold text-lg italic">"{t.secret.voiceCommands.command1}"</span>
+                <span className="text-xs text-gray-400 tracking-wide uppercase">{t.secret.voiceCommands.command1Desc}</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-blue-400 font-bold text-lg italic">"{t.secret.voiceCommands.command2}"</span>
+                <span className="text-xs text-gray-400 tracking-wide uppercase">{t.secret.voiceCommands.command2Desc}</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-red-400 font-bold text-lg italic">"{t.secret.voiceCommands.command3}"</span>
+                <span className="text-xs text-gray-400 tracking-wide uppercase">{t.secret.voiceCommands.command3Desc}</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-green-400 font-bold text-lg italic">"{t.secret.voiceCommands.command4}"</span>
+                <span className="text-xs text-gray-400 tracking-wide uppercase">{t.secret.voiceCommands.command4Desc}</span>
+              </div>
+            </div>
+            <p className="mt-10 text-gray-500 text-sm italic">{t.secret.voiceCommands.subtitle}</p>
           </div>
         </div>
       )}
