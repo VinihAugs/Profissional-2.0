@@ -11,7 +11,20 @@ const FlashlightWall: React.FC = () => {
   const { t } = useLanguage();
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [isInside, setIsInside] = useState(false);
+  const [flashlightRadius, setFlashlightRadius] = useState(180);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Ajusta o raio da lanterna baseado no tamanho da tela
+  useEffect(() => {
+    const updateRadius = () => {
+      const isMobile = window.innerWidth < 768;
+      setFlashlightRadius(isMobile ? 180 : 280); // 180px no mobile, 280px no desktop
+    };
+
+    updateRadius();
+    window.addEventListener('resize', updateRadius);
+    return () => window.removeEventListener('resize', updateRadius);
+  }, []);
 
   const handleMouseMove = useCallback((e: React.MouseEvent | React.TouchEvent) => {
     let clientX, clientY;
@@ -47,7 +60,7 @@ const FlashlightWall: React.FC = () => {
   // It uses a radial gradient that is transparent at the mouse center and dark elsewhere
   const maskStyle: React.CSSProperties = {
     background: isInside 
-      ? `radial-gradient(circle 180px at ${mousePos.x}px ${mousePos.y}px, transparent 0%, rgba(0,0,0,0.98) 80%, rgba(0,0,0,1) 100%)`
+      ? `radial-gradient(circle ${flashlightRadius}px at ${mousePos.x}px ${mousePos.y}px, transparent 0%, rgba(0,0,0,0.98) 80%, rgba(0,0,0,1) 100%)`
       : 'rgba(0,0,0,1)',
     transition: isInside ? 'none' : 'background 0.5s ease-out',
   };
@@ -107,10 +120,15 @@ const FlashlightWall: React.FC = () => {
       {/* Decorative Light Glow (The "Bulb" of the flashlight) */}
       {isInside && (
         <div 
-          className="absolute pointer-events-none z-20 w-4 h-4 rounded-full bg-white/20 blur-sm shadow-[0_0_50px_20px_rgba(255,255,255,0.1)]"
+          className="absolute pointer-events-none z-20 rounded-full bg-white/20 blur-sm"
           style={{ 
             left: mousePos.x, 
             top: mousePos.y,
+            width: flashlightRadius < 200 ? '16px' : '24px',
+            height: flashlightRadius < 200 ? '16px' : '24px',
+            boxShadow: flashlightRadius < 200 
+              ? '0 0 50px 20px rgba(255,255,255,0.1)' 
+              : '0 0 80px 30px rgba(255,255,255,0.1)',
             transform: 'translate(-50%, -50%)'
           }}
         />
