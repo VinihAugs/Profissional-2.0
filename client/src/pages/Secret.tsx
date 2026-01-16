@@ -15,7 +15,9 @@ const FlashlightWall: React.FC = () => {
   const [isFullLight, setIsFullLight] = useState(false);
   const [isDisintegrated, setIsDisintegrated] = useState(false);
   const [lastCommand, setLastCommand] = useState<string | null>(null);
+  const [isVoiceActive, setIsVoiceActive] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<any>(null);
 
   // Ajusta o raio da lanterna baseado no tamanho da tela
   useEffect(() => {
@@ -29,7 +31,7 @@ const FlashlightWall: React.FC = () => {
     return () => window.removeEventListener('resize', updateRadius);
   }, []);
 
-  // --- Voice Recognition Logic ---
+  // --- Voice Recognition Setup ---
   useEffect(() => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -43,6 +45,8 @@ const FlashlightWall: React.FC = () => {
     recognition.interimResults = false;
 
     recognition.onresult = (event: any) => {
+      if (!isVoiceActive) return; // Ignora se não estiver ativo
+      
       const transcript = event.results[event.results.length - 1][0].transcript.toLowerCase().trim();
       console.log("Comando recebido:", transcript);
 
@@ -69,25 +73,56 @@ const FlashlightWall: React.FC = () => {
 
     recognition.onerror = (event: any) => {
       console.error("Erro no reconhecimento de voz:", event.error);
-      if (event.error !== 'not-allowed') {
+      if (event.error === 'not-allowed' || event.error === 'no-speech') {
+        setIsVoiceActive(false);
+      } else if (isVoiceActive && event.error !== 'aborted') {
         try { recognition.start(); } catch(e) {}
       }
     };
 
     recognition.onend = () => {
-      try { recognition.start(); } catch(e) {}
+      if (isVoiceActive) {
+        try { recognition.start(); } catch(e) {
+          setIsVoiceActive(false);
+        }
+      }
     };
 
-    try {
-      recognition.start();
-    } catch (e) {
-      console.error("Failed to start recognition:", e);
-    }
+    recognitionRef.current = recognition;
 
     return () => {
-      recognition.stop();
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
     };
-  }, [t]);
+  }, [t, isVoiceActive]);
+
+  // Toggle voice recognition
+  const toggleVoiceRecognition = useCallback(() => {
+    if (!recognitionRef.current) {
+      console.warn("Speech recognition not available.");
+      return;
+    }
+
+    if (isVoiceActive) {
+      // Desativar
+      try {
+        recognitionRef.current.stop();
+      } catch (e) {
+        console.error("Error stopping recognition:", e);
+      }
+      setIsVoiceActive(false);
+    } else {
+      // Ativar
+      try {
+        recognitionRef.current.start();
+        setIsVoiceActive(true);
+      } catch (e) {
+        console.error("Error starting recognition:", e);
+        setIsVoiceActive(false);
+      }
+    }
+  }, [isVoiceActive]);
 
   const handleMouseMove = useCallback((e: React.MouseEvent | React.TouchEvent) => {
     let clientX, clientY;
@@ -254,6 +289,35 @@ const FlashlightWall: React.FC = () => {
           {t.secret.back}
         </button>
       </Link>
+
+      {/* Voice Recognition Button */}
+      <button
+        onClick={toggleVoiceRecognition}
+        className={`absolute top-6 right-6 z-40 p-4 border ${
+          isVoiceActive 
+            ? 'border-red-400 bg-red-500/20 text-red-400' 
+            : 'border-white/20 text-white hover:bg-white/10'
+        } font-mono text-sm uppercase tracking-widest transition-all backdrop-blur-sm rounded-full group`}
+        title={isVoiceActive ? t.secret.voiceButtonActive : t.secret.voiceButtonInactive}
+      >
+        <svg 
+          xmlns="http://www.w3.org/2000/svg" 
+          fill="none" 
+          viewBox="0 0 24 24" 
+          strokeWidth={2} 
+          stroke="currentColor" 
+          className="w-6 h-6"
+        >
+          <path 
+            strokeLinecap="round" 
+            strokeLinejoin="round" 
+            d="M12 1v10m0 0c-2.76 0-5-2.24-5-5h10c0 2.76-2.24 5-5 5zm0 0v10m-6 4h12M9 21h6" 
+          />
+        </svg>
+        {isVoiceActive && (
+          <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full animate-pulse" />
+        )}
+      </button>
     </div>
   );
 };

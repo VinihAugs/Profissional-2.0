@@ -112,6 +112,8 @@ export const translations = {
         mischief: 'Mischief Managed!',
         solemnly: 'I solemnly swear...',
       },
+      voiceButtonActive: 'Voice commands active (click to deactivate)',
+      voiceButtonInactive: 'Activate voice commands',
     },
   },
   pt: {
@@ -225,6 +227,8 @@ export const translations = {
         mischief: 'Mal feito, feito!',
         solemnly: 'Eu juro solenemente...',
       },
+      voiceButtonActive: 'Comandos de voz ativos (clique para desativar)',
+      voiceButtonInactive: 'Ativar comandos de voz',
     },
   },
 } as const;
