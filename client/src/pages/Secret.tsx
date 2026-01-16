@@ -55,15 +55,15 @@ const FlashlightWall: React.FC = () => {
   return (
     <div 
       ref={containerRef}
-      className="relative w-screen h-screen overflow-hidden cursor-none select-none"
-      style={wallStyle}
+      className="relative w-screen min-h-screen cursor-none select-none"
+      style={{ ...wallStyle, touchAction: 'pan-y', overflowX: 'hidden' }}
       onMouseMove={handleMouseMove}
       onTouchMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
       {/* Hidden Content Layer: This is behind the mask */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center p-10 pointer-events-none">
+      <div className="relative min-h-screen flex flex-col items-center justify-center p-10 pointer-events-none">
         <h1 className="text-6xl md:text-9xl font-black text-white/90 uppercase tracking-tighter mb-8 text-center italic opacity-80">
           {t.secret.title}
         </h1>
@@ -100,7 +100,7 @@ const FlashlightWall: React.FC = () => {
 
       {/* Mask Layer: The actual "Darkness" that follows the mouse */}
       <div 
-        className="absolute inset-0 pointer-events-none z-10"
+        className="fixed inset-0 pointer-events-none z-10"
         style={maskStyle}
       />
 
@@ -118,7 +118,7 @@ const FlashlightWall: React.FC = () => {
 
       {/* Visual Instruction if no mouse has moved yet */}
       {!isInside && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30 transition-opacity duration-1000">
+        <div className="fixed inset-0 flex items-center justify-center pointer-events-none z-30 transition-opacity duration-1000">
           <div className="text-center bg-black/50 backdrop-blur-sm p-6 rounded-2xl border border-white/10">
             <p className="text-white text-lg font-light tracking-widest uppercase mb-2">{t.secret.enterDarkness}</p>
             <p className="text-gray-400 text-sm italic">{t.secret.moveCursor}</p>
