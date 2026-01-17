@@ -8,15 +8,18 @@ import { useLanguage } from '@/contexts/LanguageContext';
  * The mouse position creates a radial gradient 'hole' in an overlay layer.
  */
 const FlashlightWall: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [isInside, setIsInside] = useState(false);
   const [flashlightRadius, setFlashlightRadius] = useState(180);
   const [isFullLight, setIsFullLight] = useState(false);
   const [isDisintegrated, setIsDisintegrated] = useState(false);
-  const [lastCommand, setLastCommand] = useState<string | null>(null);
+  const [interactionMode, setInteractionMode] = useState<'mouse' | 'voice' | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
+
+  const isMouseMode = interactionMode === 'mouse';
+  const isVoiceMode = interactionMode === 'voice';
 
   // Ajusta o raio da lanterna baseado no tamanho da tela
   useEffect(() => {
@@ -40,103 +43,78 @@ const FlashlightWall: React.FC = () => {
 
     const recognition = new SpeechRecognition();
     recognition.continuous = true;
-    recognition.lang = 'pt-BR';
+    recognition.lang = language === 'pt' ? 'pt-BR' : 'en-US';
     recognition.interimResults = false;
 
     recognition.onresult = (event: any) => {
-      const transcript = event.results[event.results.length - 1][0].transcript.toLowerCase().trim();
-      console.log("🎤 Comando recebido:", transcript);
+      if (!isVoiceMode) return; // Ignora se não estiver no modo voz
 
-      // Normalizar texto para comparação mais tolerante
-      const normalized = transcript.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const rawTranscript = event.results[event.results.length - 1][0].transcript ?? '';
+      const transcript = String(rawTranscript)
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, ' ');
+      console.log("Comando recebido:", transcript);
 
-      // Simple commands - mais tolerante na detecção
-      if (normalized.includes("acender") || normalized.includes("ascender")) {
-        console.log("✅ Comando: ACENDER");
+      const includesAny = (text: string, patterns: string[]) =>
+        patterns.some((p) => text.includes(p));
+
+      const cmdOn = ['acender', 'light up', 'lightup'];
+      const cmdOff = ['apagar', 'switch off', 'switchoff'];
+      const cmdDisappear = ['esquecer', 'disappear'];
+      const cmdAppear = ['revelar', 'appear'];
+
+      if (includesAny(transcript, cmdOn)) {
         setIsFullLight(true);
-        setLastCommand(t.secret.voiceFeedback.lumos);
-      } else if (normalized.includes("apagar")) {
-        console.log("✅ Comando: APAGAR");
+      } else if (includesAny(transcript, cmdOff)) {
         setIsFullLight(false);
-        setLastCommand(t.secret.voiceFeedback.nox);
-      } 
-      // Harry Potter themed commands - mais tolerante
-      else if (
-        normalized.includes("mal feito feito") || 
-        normalized.includes("malfeito feito") ||
-        normalized.includes("mal feito") ||
-        normalized.includes("malfeito")
-      ) {
-        console.log("✅ Comando: MAL FEITO");
+      } else if (includesAny(transcript, cmdDisappear)) {
         setIsDisintegrated(true);
-        setLastCommand(t.secret.voiceFeedback.mischief);
-      } else if (
-        normalized.includes("juro solenemente") || 
-        normalized.includes("nada de bom") ||
-        normalized.includes("solene") ||
-        normalized.includes("juro solenemente nao fazer nada de bom")
-      ) {
-        console.log("✅ Comando: JURAMENTO");
+      } else if (includesAny(transcript, cmdAppear)) {
         setIsDisintegrated(false);
-        setLastCommand(t.secret.voiceFeedback.solemnly);
       }
-
-      // Clear command indicator after a while
-      setTimeout(() => setLastCommand(null), 4000);
     };
 
     recognition.onerror = (event: any) => {
-      console.error("❌ Erro no reconhecimento de voz:", event.error);
-      if (event.error === 'not-allowed') {
-        console.warn("⚠️ Permissão de microfone negada");
-        return;
-      }
-      // Reinicia automaticamente após erro (exceto not-allowed e aborted)
-      if (event.error !== 'aborted' && event.error !== 'not-allowed') {
-        setTimeout(() => {
-          try { 
-            recognition.start(); 
-            console.log("🔄 Reiniciando reconhecimento de voz...");
-          } catch(e) {
-            console.error("Erro ao reiniciar:", e);
-          }
-        }, 500);
+      console.error("Erro no reconhecimento de voz:", event.error);
+      if (event.error === 'not-allowed' || event.error === 'no-speech') {
+        // se o usuário bloqueou o mic, apenas pare de tentar
+        try { recognition.stop(); } catch(e) {}
+      } else if (isVoiceMode && event.error !== 'aborted') {
+        try { recognition.start(); } catch(e) {}
       }
     };
 
     recognition.onend = () => {
-      // Reinicia automaticamente quando termina
-      setTimeout(() => {
-        try { 
-          recognition.start(); 
-        } catch(e) {
-          // Ignora erros de reinício (pode ser porque já está rodando)
+      if (isVoiceMode) {
+        try { recognition.start(); } catch(e) {
+          // falhou ao reiniciar, não força nada
         }
-      }, 100);
+      }
     };
 
     recognitionRef.current = recognition;
 
-    // Inicia o reconhecimento
-    try {
-      recognition.start();
-      console.log("🎤 Reconhecimento de voz iniciado");
-    } catch (e) {
-      console.error("Erro ao iniciar reconhecimento:", e);
-    }
-
     return () => {
       if (recognitionRef.current) {
-        try {
-          recognitionRef.current.stop();
-        } catch (e) {
-          // Ignora erros ao parar
-        }
+        recognitionRef.current.stop();
       }
     };
-  }, [t]);
+  }, [language, isVoiceMode]);
+
+  // Start/stop voice recognition based on interaction mode
+  useEffect(() => {
+    if (!recognitionRef.current) return;
+
+    if (isVoiceMode) {
+      try { recognitionRef.current.start(); } catch (e) {}
+    } else {
+      try { recognitionRef.current.stop(); } catch (e) {}
+    }
+  }, [isVoiceMode]);
 
   const handleMouseMove = useCallback((e: React.MouseEvent | React.TouchEvent) => {
+    if (!isMouseMode) return;
     let clientX, clientY;
     
     if ('touches' in e) {
@@ -154,10 +132,16 @@ const FlashlightWall: React.FC = () => {
         y: clientY - rect.top,
       });
     }
-  }, []);
+  }, [isMouseMode]);
 
-  const handleMouseEnter = () => setIsInside(true);
-  const handleMouseLeave = () => setIsInside(false);
+  const handleMouseEnter = () => {
+    if (!isMouseMode) return;
+    setIsInside(true);
+  };
+  const handleMouseLeave = () => {
+    if (!isMouseMode) return;
+    setIsInside(false);
+  };
 
   // Background style to simulate a dark, textured wall
   const wallStyle: React.CSSProperties = {
@@ -189,13 +173,45 @@ const FlashlightWall: React.FC = () => {
   return (
     <div 
       ref={containerRef}
-      className="relative w-screen min-h-screen cursor-none select-none"
+      className={`relative w-screen min-h-screen select-none ${isMouseMode ? 'cursor-none' : ''}`}
       style={{ ...wallStyle, touchAction: 'pan-y', overflowX: 'hidden' }}
       onMouseMove={handleMouseMove}
       onTouchMove={handleMouseMove}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
+      {/* Interaction Mode Modal (first thing shown) */}
+      {interactionMode === null && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-xl">
+          <div className="w-[min(92vw,560px)] rounded-3xl border border-white/10 bg-black/60 p-8 shadow-[0_0_80px_rgba(0,0,0,0.65)]">
+            <p className="text-white/90 text-xl tracking-widest uppercase mb-3">
+              {t.secret.interactionModal.title}
+            </p>
+            <p className="text-gray-300 leading-relaxed mb-8">
+              {t.secret.interactionModal.description}
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <button
+                onClick={() => setInteractionMode('mouse')}
+                className="w-full rounded-2xl border border-white/15 bg-white/5 px-6 py-5 text-left hover:bg-white/10 transition-all"
+              >
+                <p className="text-white font-semibold text-lg">{t.secret.interactionModal.mouseTitle}</p>
+                <p className="text-gray-400 text-sm mt-1">{t.secret.interactionModal.mouseDescription}</p>
+              </button>
+
+              <button
+                onClick={() => setInteractionMode('voice')}
+                className="w-full rounded-2xl border border-white/15 bg-white/5 px-6 py-5 text-left hover:bg-white/10 transition-all"
+              >
+                <p className="text-white font-semibold text-lg">{t.secret.interactionModal.voiceTitle}</p>
+                <p className="text-gray-400 text-sm mt-1">{t.secret.interactionModal.voiceDescription}</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Hidden Content Layer: This is behind the mask */}
       <div 
         className="relative min-h-screen flex flex-col items-center justify-center p-10 pointer-events-none"
@@ -242,7 +258,7 @@ const FlashlightWall: React.FC = () => {
       />
 
       {/* Decorative Light Glow (The "Bulb" of the flashlight) */}
-      {isInside && !isFullLight && (
+      {isMouseMode && isInside && !isFullLight && (
         <div 
           className="absolute pointer-events-none z-20 rounded-full bg-white/20 blur-sm"
           style={{ 
@@ -258,41 +274,49 @@ const FlashlightWall: React.FC = () => {
         />
       )}
 
-      {/* Voice Command Feedback Notification */}
-      {lastCommand && (
-        <div className="fixed top-10 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
-          <span className="bg-white/10 backdrop-blur-md text-white px-8 py-3 rounded-full border border-white/20 text-2xl font-serif italic tracking-widest animate-[bounce_1s_infinite]">
-            {lastCommand}
-          </span>
-        </div>
-      )}
-
-      {/* Visual Instruction if no mouse has moved yet */}
-      {!isInside && !isFullLight && (
-        <div className="fixed inset-0 flex items-center justify-center pointer-events-none z-30 transition-opacity duration-1000">
-          <div className="text-center bg-black/80 backdrop-blur-xl p-10 rounded-[2rem] border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)] max-w-lg">
-            <p className="text-white text-2xl font-light tracking-[0.2em] uppercase mb-8 border-b border-white/10 pb-4">{t.secret.voiceCommands.title}</p>
-            <div className="space-y-6 text-left">
-              <div className="flex flex-col">
-                <span className="text-yellow-400 font-bold text-lg italic">"{t.secret.voiceCommands.command1}"</span>
-                <span className="text-xs text-gray-400 tracking-wide uppercase">{t.secret.voiceCommands.command1Desc}</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-blue-400 font-bold text-lg italic">"{t.secret.voiceCommands.command2}"</span>
-                <span className="text-xs text-gray-400 tracking-wide uppercase">{t.secret.voiceCommands.command2Desc}</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-red-400 font-bold text-lg italic">"{t.secret.voiceCommands.command3}"</span>
-                <span className="text-xs text-gray-400 tracking-wide uppercase">{t.secret.voiceCommands.command3Desc}</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-green-400 font-bold text-lg italic">"{t.secret.voiceCommands.command4}"</span>
-                <span className="text-xs text-gray-400 tracking-wide uppercase">{t.secret.voiceCommands.command4Desc}</span>
+      {/* Instructions Overlay (depends on interaction mode) */}
+      {interactionMode !== null && !isFullLight && (
+        <>
+          {isMouseMode && !isInside && (
+            <div className="fixed inset-0 flex items-center justify-center pointer-events-none z-30 transition-opacity duration-1000">
+              <div className="text-center bg-black/80 backdrop-blur-xl p-10 rounded-[2rem] border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)] max-w-lg">
+                <p className="text-white text-2xl font-light tracking-[0.2em] uppercase mb-2">
+                  {t.secret.enterDarkness}
+                </p>
+                <p className="text-gray-400 text-sm italic">{t.secret.moveCursor}</p>
               </div>
             </div>
-            <p className="mt-10 text-gray-500 text-sm italic">{t.secret.voiceCommands.subtitle}</p>
-          </div>
-        </div>
+          )}
+
+          {isVoiceMode && (
+            <div className="fixed inset-0 flex items-center justify-center pointer-events-none z-30 transition-opacity duration-1000">
+              <div className="text-center bg-black/80 backdrop-blur-xl p-10 rounded-[2rem] border border-white/10 shadow-[0_0_50px_rgba(0,0,0,0.5)] max-w-lg">
+                <p className="text-white text-2xl font-light tracking-[0.2em] uppercase mb-8 border-b border-white/10 pb-4">
+                  {t.secret.voiceCommands.title}
+                </p>
+                <div className="space-y-6 text-left">
+                  <div className="flex flex-col">
+                    <span className="text-yellow-400 font-bold text-lg italic">"{t.secret.voiceCommands.command1}"</span>
+                    <span className="text-xs text-gray-400 tracking-wide uppercase">{t.secret.voiceCommands.command1Desc}</span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-blue-400 font-bold text-lg italic">"{t.secret.voiceCommands.command2}"</span>
+                    <span className="text-xs text-gray-400 tracking-wide uppercase">{t.secret.voiceCommands.command2Desc}</span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-red-400 font-bold text-lg italic">"{t.secret.voiceCommands.command3}"</span>
+                    <span className="text-xs text-gray-400 tracking-wide uppercase">{t.secret.voiceCommands.command3Desc}</span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-green-400 font-bold text-lg italic">"{t.secret.voiceCommands.command4}"</span>
+                    <span className="text-xs text-gray-400 tracking-wide uppercase">{t.secret.voiceCommands.command4Desc}</span>
+                  </div>
+                </div>
+                <p className="mt-10 text-gray-500 text-sm italic">{t.secret.voiceCommands.subtitle}</p>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       {/* Back Button */}
