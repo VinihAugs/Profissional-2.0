@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'wouter';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { Mic, Mouse } from 'lucide-react';
 
 /**
  * Flashlight Wall Component
@@ -20,6 +21,14 @@ const FlashlightWall: React.FC = () => {
 
   const isMouseMode = interactionMode === 'mouse';
   const isVoiceMode = interactionMode === 'voice';
+
+  const toggleInteractionMode = useCallback(() => {
+    setInteractionMode((prev) => {
+      if (prev === 'voice') return 'mouse';
+      if (prev === 'mouse') return 'voice';
+      return prev;
+    });
+  }, []);
 
   // Ajusta o raio da lanterna baseado no tamanho da tela
   useEffect(() => {
@@ -180,6 +189,39 @@ const FlashlightWall: React.FC = () => {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
+      {/* Top Mic Toggle (shows on hover, changes icon when voice is active) */}
+      {interactionMode !== null && (
+        <div className="fixed top-0 left-0 right-0 z-[55] h-16 group">
+          <div className="absolute top-6 right-6 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
+            <button
+              type="button"
+              onClick={toggleInteractionMode}
+              aria-label={isVoiceMode ? t.secret.voiceButtonActive : t.secret.voiceButtonInactive}
+              title={isVoiceMode ? t.secret.voiceButtonActive : t.secret.voiceButtonInactive}
+              className={[
+                "relative grid place-items-center w-12 h-12 rounded-full border backdrop-blur-md transition-all cursor-pointer",
+                "cursor-auto", // ensures cursor is visible even when page is cursor-none
+                isVoiceMode
+                  ? "border-green-400/40 bg-green-500/10 hover:bg-green-500/15 shadow-[0_0_28px_rgba(34,197,94,0.25)]"
+                  : "border-white/15 bg-white/5 hover:bg-white/10"
+              ].join(' ')}
+            >
+              {isVoiceMode ? (
+                <>
+                  <Mic size={22} className="text-green-300" />
+                  {/* subtle pulse ring */}
+                  <span className="absolute inset-0 rounded-full border border-green-400/25 animate-ping" />
+                </>
+              ) : (
+                <>
+                  <Mouse size={22} className="text-white/85" />
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Interaction Mode Modal (first thing shown) */}
       {interactionMode === null && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-xl">
