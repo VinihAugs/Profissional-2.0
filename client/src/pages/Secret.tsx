@@ -191,8 +191,8 @@ const FlashlightWall: React.FC = () => {
     >
       {/* Top Mic Toggle (shows on hover, changes icon when voice is active) */}
       {interactionMode !== null && (
-        <div className="fixed top-0 left-0 right-0 z-[55] h-16 group">
-          <div className="absolute top-6 right-6 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
+        <div className="fixed top-0 left-0 right-0 z-[55] h-16 group pointer-events-none">
+          <div className="absolute top-6 right-6 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200 pointer-events-auto">
             <button
               type="button"
               onClick={toggleInteractionMode}
