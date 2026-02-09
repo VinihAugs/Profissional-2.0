@@ -28,7 +28,9 @@ export async function createApp() {
   const httpServer = createServer(app);
 
   // Trust proxy (Vercel / reverse proxies)
-  app.set("trust proxy", true);
+  // Vercel fica atrás de um proxy; usar "1" evita o warning/erro do express-rate-limit
+  // (trust proxy = true é considerado permissivo demais).
+  app.set("trust proxy", 1);
 
   app.use(
     helmet({
