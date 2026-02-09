@@ -1,4 +1,4 @@
-import { db } from "./db";
+import { db } from "./db.js";
 import {
   messages,
   projects,
@@ -6,7 +6,7 @@ import {
   type InsertProject,
   type Message,
   type Project
-} from "../shared/schema";
+} from "../shared/schema.js";
 import { eq } from "drizzle-orm";
 
 export interface IStorage {

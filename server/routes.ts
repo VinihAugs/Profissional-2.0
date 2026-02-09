@@ -1,14 +1,17 @@
-import type { Express } from "express";
+import type { Express, NextFunction, Request, RequestHandler, Response } from "express";
 import type { Server } from "http";
-import { storage } from "./storage";
-import { api } from "../shared/routes";
+import { storage } from "./storage.js";
+import { api } from "../shared/routes.js";
 import { z } from "zod";
-import { sendContactEmail } from "./email";
+import { sendContactEmail } from "./email.js";
 
-const asyncHandler =
-  (fn: any) =>
-  (req: any, res: any, next: any) =>
-    Promise.resolve(fn(req, res, next)).catch(next);
+const asyncHandler = (
+  fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>,
+): RequestHandler => {
+  return (req, res, next) => {
+    void Promise.resolve(fn(req, res, next)).catch(next);
+  };
+};
 
 export async function registerRoutes(
   httpServer: Server,

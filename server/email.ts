@@ -55,7 +55,12 @@ ${message}
     });
 
     console.log(`✓ Email enviado com sucesso para ${recipientEmail}`);
-    console.log(`  Email ID: ${data.id}`);
+    const emailId =
+      (data as any)?.data?.id ??
+      (data as any)?.id ??
+      (data as any)?.error?.message ??
+      "unknown";
+    console.log(`  Email ID: ${emailId}`);
     return data;
   } catch (error: any) {
     console.error('❌ Erro ao enviar email via Resend:');

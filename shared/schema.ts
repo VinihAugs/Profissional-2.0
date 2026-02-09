@@ -31,6 +31,9 @@ export const insertMessageSchema = createInsertSchema(messages).omit({
 export const insertProjectSchema = createInsertSchema(projects).omit({ 
   id: true, 
   createdAt: true 
+}).extend({
+  // drizzle-zod não tipa jsonb de forma precisa por padrão; garantimos o shape correto aqui.
+  tech: z.array(z.string()),
 });
 
 // === TYPES ===
