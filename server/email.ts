@@ -29,7 +29,7 @@ export async function sendContactEmail({ name, email, message }: SendEmailParams
 
   try {
     console.log('📧 Enviando email via Resend API...');
-    const data = await resend.emails.send({
+    const result = await resend.emails.send({
       from: `Portfolio Contact <${fromEmail}>`,
       to: [recipientEmail],
       replyTo: email,
@@ -54,6 +54,14 @@ ${message}
       `.trim(),
     });
 
+    // O SDK do Resend pode retornar { data, error } sem lançar exceção.
+    const error = (result as any)?.error;
+    if (error) {
+      console.error("❌ Resend retornou erro:", error);
+      throw new Error(error?.message || "Resend send failed");
+    }
+
+    const data = (result as any)?.data ?? result;
     console.log(`✓ Email enviado com sucesso para ${recipientEmail}`);
     const emailId =
       (data as any)?.data?.id ??

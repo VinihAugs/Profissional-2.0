@@ -35,19 +35,23 @@ export async function registerRoutes(
     try {
       const input = api.contact.create.input.parse(req.body);
       const message = await storage.createMessage(input);
-      
-      sendContactEmail({
-        name: input.name,
-        email: input.email,
-        message: input.message,
-      }).catch((error: any) => {
+
+      // Em ambiente serverless (Vercel), não é seguro depender de "background work" após responder.
+      // Então aguardamos o envio; se falhar, apenas logamos (a mensagem já foi salva no banco).
+      try {
+        await sendContactEmail({
+          name: input.name,
+          email: input.email,
+          message: input.message,
+        });
+      } catch (error: any) {
         console.error('❌ Erro ao enviar email (não crítico, mensagem salva no banco):');
         console.error('  Erro completo:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
         console.error('  Message:', error?.message);
         console.error('  Code:', error?.code);
         console.error('  Response:', error?.response);
         console.error('  Stack:', error?.stack);
-      });
+      }
       
       res.status(201).json(message);
     } catch (err) {
