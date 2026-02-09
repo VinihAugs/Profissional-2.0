@@ -53,7 +53,11 @@ export async function registerRoutes(
     }
   });
 
-  await seedDatabase();
+  const shouldSeed =
+    process.env.NODE_ENV !== "production" || process.env.SEED_DATABASE === "true";
+  if (shouldSeed) {
+    await seedDatabase();
+  }
 
   return httpServer;
 }

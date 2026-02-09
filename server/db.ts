@@ -21,13 +21,17 @@ const isProduction = process.env.NODE_ENV === "production";
 const isCloudDatabase = process.env.DATABASE_URL?.includes('railway.app') || 
                         process.env.DATABASE_URL?.includes('amazonaws.com') ||
                         process.env.DATABASE_URL?.includes('supabase.co') ||
-                        process.env.DATABASE_URL?.includes('neon.tech');
+                        process.env.DATABASE_URL?.includes('neon.tech') ||
+                        process.env.DATABASE_URL?.includes('vercel-storage.com');
 
 // Usa SSL se for produção OU se for banco em nuvem
 const shouldUseSSL = isProduction || isCloudDatabase;
 
 export const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
+  max: Number(process.env.PG_POOL_MAX || "5"),
+  idleTimeoutMillis: 30_000,
+  connectionTimeoutMillis: 10_000,
   ssl: shouldUseSSL
     ? {
         rejectUnauthorized: false, // Necessário para Railway e outras plataformas em nuvem
