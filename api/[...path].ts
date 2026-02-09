@@ -16,7 +16,6 @@ async function getApp() {
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   try {
-    // Fast healthcheck (doesn't touch DB / Express boot)
     if (req.url === "/api/health") {
       res.statusCode = 200;
       res.setHeader("content-type", "application/json; charset=utf-8");
@@ -27,7 +26,6 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     const { app } = await getApp();
     return (app as any)(req, res);
   } catch (err: any) {
-    // Prevent "crash without response" so we can see the real reason in logs/response.
     console.error("[vercel api] handler/init error:", err);
     res.statusCode = 500;
     res.setHeader("content-type", "application/json; charset=utf-8");

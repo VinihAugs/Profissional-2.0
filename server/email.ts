@@ -21,7 +21,7 @@ export async function sendContactEmail({ name, email, message }: SendEmailParams
   }
 
   const recipientEmail = process.env.CONTACT_EMAIL;
-  const fromEmail = process.env.FROM_EMAIL || 'onboarding@resend.dev'; // Email padrão do Resend para testes
+  const fromEmail = process.env.FROM_EMAIL || 'onboarding@resend.dev';
   
   console.log(`📧 Configuração Resend: from=${fromEmail}, to=${recipientEmail}`);
 
@@ -54,7 +54,6 @@ ${message}
       `.trim(),
     });
 
-    // O SDK do Resend pode retornar { data, error } sem lançar exceção.
     const error = (result as any)?.error;
     if (error) {
       console.error("❌ Resend retornou erro:", error);

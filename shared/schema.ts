@@ -2,7 +2,6 @@ import { pgTable, text, serial, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// === TABLE DEFINITIONS ===
 export const messages = pgTable("messages", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
@@ -22,7 +21,6 @@ export const projects = pgTable("projects", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// === SCHEMAS ===
 export const insertMessageSchema = createInsertSchema(messages).omit({ 
   id: true, 
   createdAt: true 
@@ -32,11 +30,9 @@ export const insertProjectSchema = createInsertSchema(projects).omit({
   id: true, 
   createdAt: true 
 }).extend({
-  // drizzle-zod não tipa jsonb de forma precisa por padrão; garantimos o shape correto aqui.
   tech: z.array(z.string()),
 });
 
-// === TYPES ===
 export type Message = typeof messages.$inferSelect;
 export type InsertMessage = z.infer<typeof insertMessageSchema>;
 

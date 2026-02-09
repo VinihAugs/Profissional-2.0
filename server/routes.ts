@@ -36,8 +36,6 @@ export async function registerRoutes(
       const input = api.contact.create.input.parse(req.body);
       const message = await storage.createMessage(input);
 
-      // Em ambiente serverless (Vercel), não é seguro depender de "background work" após responder.
-      // Então aguardamos o envio; se falhar, apenas logamos (a mensagem já foi salva no banco).
       try {
         await sendContactEmail({
           name: input.name,
