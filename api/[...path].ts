@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "http";
-import { createApp } from "../server/create-app";
+import { createApp } from "../server/create-app.js";
 
 let appPromise: Promise<Awaited<ReturnType<typeof createApp>>> | null = null;
 
