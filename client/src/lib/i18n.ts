@@ -21,8 +21,13 @@ export const translations = {
       subtitle: 'Selected Works',
       title: 'Featured Projects',
       loading: 'Loading projects...',
+      noProjects: 'No projects found for this filter.',
       secretLabel: 'There\'s something you need to know...',
       secretButton: 'Discover the Secret',
+      tabs: {
+        technical: 'Technical',
+        hobbies: 'Hobbies',
+      },
     },
     about: {
       subtitle: 'Who I Am',
@@ -144,8 +149,13 @@ export const translations = {
       subtitle: 'Trabalhos Selecionados',
       title: 'Projetos em Destaque',
       loading: 'Carregando projetos...',
+      noProjects: 'Nenhum projeto encontrado para este filtro.',
       secretLabel: 'Tem algo que você precisa saber...',
       secretButton: 'Descubra o Segredo',
+      tabs: {
+        technical: 'Técnico',
+        hobbies: 'Hobbies',
+      },
     },
     about: {
       subtitle: 'Quem Sou',

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, Link } from "wouter";
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -13,6 +13,7 @@ import ThreeBackground from '@/components/ThreeBackground';
 import Navigation from '@/components/Navigation';
 import ProjectCard from '@/components/ProjectCard';
 import SectionHeading from '@/components/SectionHeading';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useProjects } from '@/hooks/use-projects';
 import { useContact } from '@/hooks/use-contact';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -29,6 +30,63 @@ export default function Home() {
   const contactMutation = useContact();
   const [, setLocation] = useLocation();
   const { t } = useLanguage();
+  const [workTab, setWorkTab] = useState<"technical" | "hobbies">("technical");
+
+  const categorizedProjects = useMemo(() => {
+    const list = projects ?? [];
+
+    const normalize = (value: string) =>
+      String(value)
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+
+    const techMatchers = [
+      "cinevision ai",
+      "portfolio profissional",
+      "kanban",
+      "genesis",
+      "futuristic",
+      "simulador de entrevista",
+      "interview",
+    ];
+
+    const hobbyMatchers = [
+      "grimorio",
+      "node.js educativo",
+      "nodejs educativo",
+      "pokeview",
+      "pokedex",
+      "cinescope",
+    ];
+
+    const isHobby = (title: string) => {
+      const n = normalize(title);
+      return hobbyMatchers.some((m) => n.includes(m));
+    };
+
+    const isTechnical = (title: string) => {
+      const n = normalize(title);
+      return techMatchers.some((m) => n.includes(m));
+    };
+
+    const technical: typeof list = [];
+    const hobbies: typeof list = [];
+
+    for (const p of list) {
+      // Se não cair em hobbies, vai para técnico (default), para não "sumir" projetos novos.
+      if (isHobby(p.title)) {
+        hobbies.push(p);
+      } else if (isTechnical(p.title)) {
+        technical.push(p);
+      } else {
+        technical.push(p);
+      }
+    }
+
+    return { technical, hobbies };
+  }, [projects]);
 
   // Initialize Lenis Smooth Scroll
   useEffect(() => {
@@ -162,13 +220,46 @@ export default function Home() {
 
         <SectionHeading subtitle={t.work.subtitle} title={t.work.title} />
         
-        <div className="mt-12">
+        <div className="mt-10">
           {isLoading ? (
             <div className="text-center py-20 font-mono text-muted-foreground">{t.work.loading}</div>
           ) : (
-            projects?.map((project, index) => (
-              <ProjectCard key={project.id} project={project} index={index} />
-            ))
+            <Tabs value={workTab} onValueChange={(v) => setWorkTab(v as "technical" | "hobbies")}>
+              <TabsList className="bg-black/40 border border-white/10 rounded-full p-1 h-11">
+                <TabsTrigger
+                  value="technical"
+                  className="rounded-full px-5 data-[state=active]:bg-primary data-[state=active]:text-black"
+                >
+                  {t.work.tabs.technical}
+                </TabsTrigger>
+                <TabsTrigger
+                  value="hobbies"
+                  className="rounded-full px-5 data-[state=active]:bg-primary data-[state=active]:text-black"
+                >
+                  {t.work.tabs.hobbies}
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="technical" className="mt-12">
+                {categorizedProjects.technical.length === 0 ? (
+                  <div className="text-center py-20 font-mono text-muted-foreground">{t.work.noProjects}</div>
+                ) : (
+                  categorizedProjects.technical.map((project, index) => (
+                    <ProjectCard key={project.id} project={project} index={index} />
+                  ))
+                )}
+              </TabsContent>
+
+              <TabsContent value="hobbies" className="mt-12">
+                {categorizedProjects.hobbies.length === 0 ? (
+                  <div className="text-center py-20 font-mono text-muted-foreground">{t.work.noProjects}</div>
+                ) : (
+                  categorizedProjects.hobbies.map((project, index) => (
+                    <ProjectCard key={project.id} project={project} index={index} />
+                  ))
+                )}
+              </TabsContent>
+            </Tabs>
           )}
         </div>
 
