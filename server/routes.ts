@@ -5,25 +5,30 @@ import { api } from "@shared/routes";
 import { z } from "zod";
 import { sendContactEmail } from "./email";
 
+const asyncHandler =
+  (fn: any) =>
+  (req: any, res: any, next: any) =>
+    Promise.resolve(fn(req, res, next)).catch(next);
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
   
-  app.get(api.projects.list.path, async (req, res) => {
+  app.get(api.projects.list.path, asyncHandler(async (_req, res) => {
     const projects = await storage.getProjects();
     res.json(projects);
-  });
+  }));
 
-  app.get(api.projects.get.path, async (req, res) => {
+  app.get(api.projects.get.path, asyncHandler(async (req, res) => {
     const project = await storage.getProject(Number(req.params.id));
     if (!project) {
       return res.status(404).json({ message: 'Project not found' });
     }
     res.json(project);
-  });
+  }));
 
-  app.post(api.contact.create.path, async (req, res) => {
+  app.post(api.contact.create.path, asyncHandler(async (req, res) => {
     try {
       const input = api.contact.create.input.parse(req.body);
       const message = await storage.createMessage(input);
@@ -51,7 +56,7 @@ export async function registerRoutes(
       }
       throw err;
     }
-  });
+  }));
 
   const shouldSeed =
     process.env.NODE_ENV !== "production" || process.env.SEED_DATABASE === "true";
