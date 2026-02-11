@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, Link } from "wouter";
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -34,6 +34,11 @@ export default function Home() {
   const safeProjects = useMemo(() => projects ?? [], [projects]);
   const [turnstileToken, setTurnstileToken] = useState<string | undefined>(undefined);
   const turnstileSiteKey = (import.meta as any).env?.VITE_TURNSTILE_SITE_KEY as string | undefined;
+  const enableTurnstileInDev = ((import.meta as any).env?.VITE_ENABLE_TURNSTILE_IN_DEV as string | undefined) === "true";
+  const shouldShowTurnstile = !!turnstileSiteKey && (import.meta.env.PROD || enableTurnstileInDev);
+  const handleTurnstileVerify = useCallback((token: string) => setTurnstileToken(token), []);
+  const handleTurnstileExpire = useCallback(() => setTurnstileToken(undefined), []);
+  const handleTurnstileError = useCallback(() => setTurnstileToken(undefined), []);
 
   useEffect(() => {
     const lenis = new Lenis({
@@ -397,20 +402,20 @@ export default function Home() {
                 )}
               </div>
 
-              {turnstileSiteKey && (
+              {shouldShowTurnstile && (
                 <div className="pt-2">
                   <TurnstileWidget
                     siteKey={turnstileSiteKey}
-                    onVerify={(token) => setTurnstileToken(token)}
-                    onExpire={() => setTurnstileToken(undefined)}
-                    onError={() => setTurnstileToken(undefined)}
+                    onVerify={handleTurnstileVerify}
+                    onExpire={handleTurnstileExpire}
+                    onError={handleTurnstileError}
                   />
                 </div>
               )}
 
               <button
                 type="submit"
-                disabled={contactMutation.isPending || (!!turnstileSiteKey && !turnstileToken)}
+                disabled={contactMutation.isPending || (shouldShowTurnstile && !turnstileToken)}
                 className="w-full py-4 bg-primary text-black font-display font-bold uppercase tracking-widest hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-8"
               >
                 {contactMutation.isPending ? t.contact.sending : t.contact.sendMessage}

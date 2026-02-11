@@ -32,6 +32,21 @@ function ensureScriptLoaded() {
 export default function TurnstileWidget({ siteKey, onVerify, onExpire, onError }: TurnstileWidgetProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
+  const onVerifyRef = useRef(onVerify);
+  const onExpireRef = useRef(onExpire);
+  const onErrorRef = useRef(onError);
+
+  useEffect(() => {
+    onVerifyRef.current = onVerify;
+  }, [onVerify]);
+
+  useEffect(() => {
+    onExpireRef.current = onExpire;
+  }, [onExpire]);
+
+  useEffect(() => {
+    onErrorRef.current = onError;
+  }, [onError]);
 
   useEffect(() => {
     ensureScriptLoaded();
@@ -54,9 +69,9 @@ export default function TurnstileWidget({ siteKey, onVerify, onExpire, onError }
       widgetIdRef.current = ts.render(el, {
         sitekey: siteKey,
         theme: "dark",
-        callback: (token: string) => onVerify(token),
-        "expired-callback": () => onExpire?.(),
-        "error-callback": () => onError?.(),
+        callback: (token: string) => onVerifyRef.current(token),
+        "expired-callback": () => onExpireRef.current?.(),
+        "error-callback": () => onErrorRef.current?.(),
       });
     };
 
@@ -70,7 +85,7 @@ export default function TurnstileWidget({ siteKey, onVerify, onExpire, onError }
       }
       widgetIdRef.current = null;
     };
-  }, [siteKey, onVerify, onExpire, onError]);
+  }, [siteKey]);
 
   return <div ref={containerRef} />;
 }
