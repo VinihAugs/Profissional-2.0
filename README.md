@@ -97,6 +97,12 @@ Documentação completa:
 
 - **`GET /api/projects`**
   - Retorna a lista de projetos cadastrados no banco.
+  - Suporta query params:
+    - `limit` (1–100)
+    - `offset` (0–10000)
+    - `sort`: `id` | `createdAt`
+    - `order`: `asc` | `desc`
+    - `category`: `technical` | `hobbies`
 
 - **`GET /api/projects/:id`**
   - Retorna um projeto específico.
@@ -105,6 +111,9 @@ Documentação completa:
   - Valida payload com Zod
   - Salva a mensagem no banco
   - Envia e-mail via Resend
+  - Anti-spam:
+    - **Honeypot** (`website`)
+    - **Turnstile** (quando configurado em produção)
 
 ---
 
@@ -113,7 +122,7 @@ Documentação completa:
 Schema em `shared/schema.ts`:
 
 - **`projects`**
-  - `title`, `description`, `tech[]`, `link`, `repo`, `imageUrl`
+  - `title`, `description`, `category`, `tech[]`, `link`, `repo`, `imageUrl`
 - **`messages`**
   - `name`, `email`, `message`, `createdAt`
 
@@ -135,6 +144,9 @@ Schema em `shared/schema.ts`:
 ### Opcional
 - **`PG_POOL_MAX`**: tamanho do pool de conexões (padrão: 5)
 - **`SEED_DATABASE=true`**: habilita seed em produção (use com cuidado)
+- **Turnstile (anti-spam)**
+  - **`VITE_TURNSTILE_SITE_KEY`**: site key (client)
+  - **`TURNSTILE_SECRET_KEY`**: secret key (server)
 
 ---
 
@@ -155,6 +167,8 @@ RESEND_API_KEY="..."
 CONTACT_EMAIL="seuemail@exemplo.com"
 FROM_EMAIL="no-reply@seudominio.com"
 ALLOWED_ORIGIN="http://localhost:5173"
+VITE_TURNSTILE_SITE_KEY="0x..."
+TURNSTILE_SECRET_KEY="0x..."
 ```
 
 ### 3) Subir dev server
@@ -164,6 +178,23 @@ npm run dev
 ```
 
 O backend e o frontend rodam juntos em desenvolvimento via `server/index.ts` e Vite middleware.
+
+---
+
+## Migração / manutenção de dados
+
+### Aplicar mudanças de schema no banco (Drizzle)
+
+```bash
+npm run db:push
+```
+
+### Backfill de categorias (`projects.category`)
+Depois de adicionar a coluna `category`, rode uma vez:
+
+```bash
+npx tsx script/backfill-project-categories.ts
+```
 
 ---
 
