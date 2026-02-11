@@ -35,6 +35,8 @@ export default function Home() {
   const handleTurnstileExpire = useCallback(() => setTurnstileToken(undefined), []);
   const handleTurnstileError = useCallback(() => setTurnstileToken(undefined), []);
   const [enableThreeBackground, setEnableThreeBackground] = useState(false);
+  const [enableTurnstile, setEnableTurnstile] = useState(false);
+  const contactFormRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -141,10 +143,39 @@ export default function Home() {
 
   const onSubmit = (data: z.infer<typeof insertMessageSchema>) => {
     const website = form.getValues("website" as any) as string | undefined;
+
+    if (shouldShowTurnstile && !turnstileToken) {
+      setEnableTurnstile(true);
+      form.setError("root", { message: "Complete o captcha para enviar a mensagem." });
+      return;
+    }
+
     contactMutation.mutate({ ...data, turnstileToken, website }, {
       onSuccess: () => form.reset()
     });
   };
+
+  useEffect(() => {
+    if (!shouldShowTurnstile) return;
+    if (enableTurnstile) return;
+
+    const el = contactFormRef.current;
+    if (!el) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const isVisible = entries.some((e) => e.isIntersecting);
+        if (isVisible) {
+          setEnableTurnstile(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "200px 0px" },
+    );
+
+    io.observe(el);
+    return () => io.disconnect();
+  }, [shouldShowTurnstile, enableTurnstile]);
 
   useEffect(() => {
     let cancelled = false;
@@ -455,7 +486,14 @@ export default function Home() {
           </div>
 
           <div className="bg-secondary/50 p-8 md:p-12 rounded-3xl border border-white/5 backdrop-blur-sm">
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form
+              ref={contactFormRef}
+              onSubmit={form.handleSubmit(onSubmit)}
+              onFocusCapture={() => {
+                if (shouldShowTurnstile && !enableTurnstile) setEnableTurnstile(true);
+              }}
+              className="space-y-6"
+            >
               <input
                 type="text"
                 tabIndex={-1}
@@ -504,7 +542,7 @@ export default function Home() {
                 )}
               </div>
 
-              {shouldShowTurnstile && (
+              {shouldShowTurnstile && enableTurnstile && (
                 <div className="pt-2">
                   <TurnstileWidget
                     siteKey={turnstileSiteKey}
@@ -512,12 +550,15 @@ export default function Home() {
                     onExpire={handleTurnstileExpire}
                     onError={handleTurnstileError}
                   />
+                  {form.formState.errors.root?.message && (
+                    <p className="text-red-500 text-sm mt-2">{form.formState.errors.root.message}</p>
+                  )}
                 </div>
               )}
 
               <button
                 type="submit"
-                disabled={contactMutation.isPending || (shouldShowTurnstile && !turnstileToken)}
+                  disabled={contactMutation.isPending || (shouldShowTurnstile && enableTurnstile && !turnstileToken)}
                 className="w-full py-4 bg-primary text-black font-display font-bold uppercase tracking-widest hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-8"
               >
                 {contactMutation.isPending ? t.contact.sending : t.contact.sendMessage}
