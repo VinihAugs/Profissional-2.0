@@ -21,7 +21,6 @@ function ParticleField() {
     ref.current.rotation.x -= delta / 10;
     ref.current.rotation.y -= delta / 15;
     
-    // Subtle wave effect
     const time = state.clock.getElapsedTime();
     ref.current.position.y = Math.sin(time / 4) * 0.2;
   });

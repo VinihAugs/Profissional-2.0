@@ -18,7 +18,6 @@ export default function Navigation() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close mobile menu on route change
   useEffect(() => {
     setIsOpen(false);
   }, [location]);
@@ -43,7 +42,6 @@ export default function Navigation() {
           VINICIUS.DEV
         </Link>
 
-        {/* Desktop Nav */}
         <div className="hidden md:flex items-center gap-4">
           {navLinks.map((link) => (
             <a 
@@ -66,7 +64,6 @@ export default function Navigation() {
           </a>
         </div>
 
-        {/* Mobile Toggle */}
         <button 
           className="md:hidden text-white hover:text-primary"
           onClick={() => setIsOpen(!isOpen)}
@@ -75,7 +72,6 @@ export default function Navigation() {
         </button>
       </nav>
 
-      {/* Mobile Menu Overlay */}
       <AnimatePresence>
         {isOpen && (
           <motion.div

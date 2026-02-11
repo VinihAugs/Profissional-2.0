@@ -46,7 +46,6 @@ export default function TurnstileWidget({ siteKey, onVerify, onExpire, onError }
         return;
       }
 
-      // Avoid double render
       if (widgetIdRef.current) {
         try { ts.remove(widgetIdRef.current); } catch {}
         widgetIdRef.current = null;

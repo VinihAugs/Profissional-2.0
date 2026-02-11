@@ -44,8 +44,6 @@ export class DatabaseStorage implements IStorage {
     try {
       return await withWhere.orderBy(sortExpr).limit(limit).offset(offset);
     } catch (err: any) {
-      // Transição segura: se o banco ainda não tiver a coluna `category`, não derrube a API.
-      // Postgres: undefined_column = 42703
       if (opts?.category && err?.code === "42703") {
         return await base.orderBy(sortExpr).limit(limit).offset(offset);
       }

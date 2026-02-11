@@ -11,12 +11,10 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(() => {
-    // Get from localStorage or default to English
     const saved = localStorage.getItem('language') as Language;
     if (saved && (saved === 'en' || saved === 'pt')) {
       return saved;
     }
-    // Default to English
     return 'en';
   });
 

@@ -2,8 +2,6 @@ import { build as esbuild } from "esbuild";
 import { build as viteBuild } from "vite";
 import { rm, readFile } from "fs/promises";
 
-// server deps to bundle to reduce openat(2) syscalls
-// which helps cold start times
 const allowlist = [
   "@google/generative-ai",
   "axios",
@@ -47,8 +45,6 @@ async function buildAll() {
   ];
   const externals = allDeps.filter((dep) => !allowlist.includes(dep));
   
-  // pg-native é uma dependência opcional do pg que não deve ser empacotada
-  // Adicionar explicitamente para evitar problemas em ambientes onde não está disponível
   externals.push("pg-native");
 
   await esbuild({

@@ -30,11 +30,10 @@ const FlashlightWall: React.FC = () => {
     });
   }, []);
 
-  // Ajusta o raio da lanterna baseado no tamanho da tela
   useEffect(() => {
     const updateRadius = () => {
       const isMobile = window.innerWidth < 768;
-      setFlashlightRadius(isMobile ? 180 : 280); // 180px no mobile, 280px no desktop
+      setFlashlightRadius(isMobile ? 180 : 280); 
     };
 
     updateRadius();
@@ -42,7 +41,6 @@ const FlashlightWall: React.FC = () => {
     return () => window.removeEventListener('resize', updateRadius);
   }, []);
 
-  // --- Voice Recognition Setup ---
   useEffect(() => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -56,7 +54,7 @@ const FlashlightWall: React.FC = () => {
     recognition.interimResults = false;
 
     recognition.onresult = (event: any) => {
-      if (!isVoiceMode) return; // Ignora se não estiver no modo voz
+      if (!isVoiceMode) return; 
 
       const rawTranscript = event.results[event.results.length - 1][0].transcript ?? '';
       const transcript = String(rawTranscript)
@@ -87,7 +85,6 @@ const FlashlightWall: React.FC = () => {
     recognition.onerror = (event: any) => {
       console.error("Erro no reconhecimento de voz:", event.error);
       if (event.error === 'not-allowed' || event.error === 'no-speech') {
-        // se o usuário bloqueou o mic, apenas pare de tentar
         try { recognition.stop(); } catch(e) {}
       } else if (isVoiceMode && event.error !== 'aborted') {
         try { recognition.start(); } catch(e) {}
@@ -97,7 +94,6 @@ const FlashlightWall: React.FC = () => {
     recognition.onend = () => {
       if (isVoiceMode) {
         try { recognition.start(); } catch(e) {
-          // falhou ao reiniciar, não força nada
         }
       }
     };
@@ -111,7 +107,6 @@ const FlashlightWall: React.FC = () => {
     };
   }, [language, isVoiceMode]);
 
-  // Start/stop voice recognition based on interaction mode
   useEffect(() => {
     if (!recognitionRef.current) return;
 
@@ -152,15 +147,12 @@ const FlashlightWall: React.FC = () => {
     setIsInside(false);
   };
 
-  // Background style to simulate a dark, textured wall
   const wallStyle: React.CSSProperties = {
     backgroundColor: '#0a0a0a',
     backgroundImage: `url('https://www.transparenttextures.com/patterns/dark-matter.png')`,
     backgroundSize: '400px',
   };
 
-  // The "Darkness" mask layer
-  // It uses a radial gradient that is transparent at the mouse center and dark elsewhere
   const maskStyle: React.CSSProperties = {
     background: isFullLight 
       ? 'transparent' 
@@ -170,7 +162,6 @@ const FlashlightWall: React.FC = () => {
     transition: (isInside && !isFullLight) ? 'none' : 'background 1.5s ease-in-out',
   };
 
-  // Content style for disintegration effect
   const contentStyle: React.CSSProperties = {
     opacity: isDisintegrated ? 0 : 1,
     filter: isDisintegrated ? 'blur(40px) brightness(0.5)' : 'blur(0px) brightness(1)',
@@ -189,7 +180,6 @@ const FlashlightWall: React.FC = () => {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Top Mic Toggle (shows on hover, changes icon when voice is active) */}
       {interactionMode !== null && (
         <div className="fixed top-0 left-0 right-0 z-[55] h-16 group pointer-events-none">
           <div className="absolute top-6 right-6 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200 pointer-events-auto">
@@ -200,7 +190,7 @@ const FlashlightWall: React.FC = () => {
               title={isVoiceMode ? t.secret.voiceButtonActive : t.secret.voiceButtonInactive}
               className={[
                 "relative grid place-items-center w-12 h-12 rounded-full border backdrop-blur-md transition-all cursor-pointer",
-                "cursor-auto", // ensures cursor is visible even when page is cursor-none
+                "cursor-auto",
                 isVoiceMode
                   ? "border-green-400/40 bg-green-500/10 hover:bg-green-500/15 shadow-[0_0_28px_rgba(34,197,94,0.25)]"
                   : "border-white/15 bg-white/5 hover:bg-white/10"
@@ -209,7 +199,6 @@ const FlashlightWall: React.FC = () => {
               {isVoiceMode ? (
                 <>
                   <Mic size={22} className="text-green-300" />
-                  {/* subtle pulse ring */}
                   <span className="absolute inset-0 rounded-full border border-green-400/25 animate-ping" />
                 </>
               ) : (
@@ -222,7 +211,6 @@ const FlashlightWall: React.FC = () => {
         </div>
       )}
 
-      {/* Interaction Mode Modal (first thing shown) */}
       {interactionMode === null && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-xl">
           <div className="w-[min(92vw,560px)] rounded-3xl border border-white/10 bg-black/60 p-8 shadow-[0_0_80px_rgba(0,0,0,0.65)]">
@@ -254,7 +242,6 @@ const FlashlightWall: React.FC = () => {
         </div>
       )}
 
-      {/* Hidden Content Layer: This is behind the mask */}
       <div 
         className="relative min-h-screen flex flex-col items-center justify-center p-10 pointer-events-none"
         style={contentStyle}
@@ -293,13 +280,11 @@ const FlashlightWall: React.FC = () => {
         </div>
       </div>
 
-      {/* Mask Layer: The actual "Darkness" that follows the mouse */}
       <div 
         className="fixed inset-0 pointer-events-none z-10"
         style={maskStyle}
       />
 
-      {/* Decorative Light Glow (The "Bulb" of the flashlight) */}
       {isMouseMode && isInside && !isFullLight && (
         <div 
           className="absolute pointer-events-none z-20 rounded-full bg-white/20 blur-sm"
@@ -316,7 +301,6 @@ const FlashlightWall: React.FC = () => {
         />
       )}
 
-      {/* Instructions Overlay (depends on interaction mode) */}
       {interactionMode !== null && !isFullLight && (
         <>
           {isMouseMode && !isInside && (
@@ -361,7 +345,6 @@ const FlashlightWall: React.FC = () => {
         </>
       )}
 
-      {/* Back Button */}
       <Link href="/#work">
         <button className="absolute top-6 left-6 z-40 px-6 py-3 border border-white/20 text-white font-mono text-sm uppercase tracking-widest hover:bg-white/10 transition-all backdrop-blur-sm">
           {t.secret.back}

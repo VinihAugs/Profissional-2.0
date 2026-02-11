@@ -20,7 +20,6 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { insertMessageSchema } from '@shared/schema';
 import TurnstileWidget from "@/components/TurnstileWidget";
 
-// Images
 import profileImg from '@assets/eu_1768220112024.png';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -36,7 +35,6 @@ export default function Home() {
   const [turnstileToken, setTurnstileToken] = useState<string | undefined>(undefined);
   const turnstileSiteKey = (import.meta as any).env?.VITE_TURNSTILE_SITE_KEY as string | undefined;
 
-  // Initialize Lenis Smooth Scroll
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.2,
@@ -55,7 +53,6 @@ export default function Home() {
     return () => lenis.destroy();
   }, []);
 
-  // Form Setup
   const form = useForm({
     resolver: zodResolver(insertMessageSchema),
     defaultValues: {
@@ -72,9 +69,7 @@ export default function Home() {
     });
   };
 
-  // GSAP Animations
   useGSAP(() => {
-    // Hero Text Stagger
     gsap.from(".hero-text", {
       y: 100,
       opacity: 0,
@@ -84,12 +79,11 @@ export default function Home() {
       delay: 0.5
     });
 
-    // Marquee effect - velocidade responsiva (mais rápido no mobile)
     const isMobile = window.innerWidth < 768;
     gsap.to(".marquee-inner", {
       xPercent: -50,
       repeat: -1,
-      duration: isMobile ? 12 : 15, // 12s no mobile, 15s no desktop (antes era 20s)
+      duration: isMobile ? 12 : 15, 
       ease: "linear",
     });
 
@@ -100,7 +94,6 @@ export default function Home() {
       <ThreeBackground />
       <Navigation />
 
-      {/* HERO SECTION */}
       <section className="relative min-h-screen flex flex-col justify-center px-6 md:px-12 pt-20">
         <div className="max-w-7xl mx-auto w-full z-10">
           <h1 className="font-display font-bold uppercase tracking-tighter leading-[0.85] mb-8">
@@ -141,7 +134,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* MARQUEE */}
       <div className="py-12 bg-primary text-black overflow-hidden border-y border-black">
         <div className="marquee-inner whitespace-nowrap flex gap-8">
           {[...Array(10)].map((_, i) => (
@@ -152,9 +144,7 @@ export default function Home() {
         </div>
       </div>
 
-      {/* WORK SECTION */}
       <section id="work" className="py-24 md:py-40 px-6 md:px-12 max-w-7xl mx-auto relative z-10">
-        {/* Secret Button */}
         <div className="flex flex-col items-center mb-16">
           <p className="text-muted-foreground text-sm uppercase tracking-widest mb-4 font-mono">
             {t.work.secretLabel}
@@ -212,7 +202,6 @@ export default function Home() {
           )}
         </div>
 
-        {/* Links Adicionais */}
         <div className="mt-16 pt-12 border-t border-white/10 flex flex-col md:flex-row gap-8 items-center justify-center md:justify-between">
           <a 
             href="https://projeto-profissional.vercel.app/projects" 
@@ -235,7 +224,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ABOUT SECTION */}
       <section id="about" className="py-24 md:py-40 bg-secondary/30 relative">
         <div className="px-6 md:px-12 max-w-7xl mx-auto">
           <SectionHeading subtitle={t.about.subtitle} title={t.about.title} />
@@ -315,7 +303,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CONTACT SECTION */}
       <section id="contact" className="py-24 md:py-40 px-6 md:px-12 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
           <div>
@@ -362,7 +349,6 @@ export default function Home() {
 
           <div className="bg-secondary/50 p-8 md:p-12 rounded-3xl border border-white/5 backdrop-blur-sm">
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              {/* Honeypot */}
               <input
                 type="text"
                 tabIndex={-1}
@@ -434,7 +420,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FOOTER */}
       <footer className="py-12 border-t border-white/10 px-6 md:px-12 text-center md:text-left flex flex-col md:flex-row justify-between items-center text-muted-foreground font-mono text-sm">
         <p>&copy; {new Date().getFullYear()} {t.footer.copyright}</p>
         <p>{t.footer.built}</p>

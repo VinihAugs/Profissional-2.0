@@ -21,7 +21,6 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
       className="group relative border-t border-white/10 py-12 md:py-20"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        {/* Project Info */}
         <div className="lg:col-span-5 order-2 lg:order-1">
           <div className="flex items-center gap-4 mb-4">
             <span className="font-mono text-primary text-sm">0{index + 1}</span>
@@ -71,7 +70,6 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
           </div>
         </div>
 
-        {/* Project Image */}
         <div className="lg:col-span-7 order-1 lg:order-2">
           <div className="relative overflow-hidden aspect-video bg-secondary group-hover:rounded-[2rem] transition-all duration-500 ease-out border border-white/5">
             <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity z-10 mix-blend-overlay" />
