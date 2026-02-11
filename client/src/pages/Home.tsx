@@ -18,6 +18,7 @@ import { useProjects } from '@/hooks/use-projects';
 import { useContact } from '@/hooks/use-contact';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { insertMessageSchema } from '@shared/schema';
+import TurnstileWidget from "@/components/TurnstileWidget";
 
 // Images
 import profileImg from '@assets/eu_1768220112024.png';
@@ -26,67 +27,14 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { data: projects, isLoading } = useProjects();
+  const [workTab, setWorkTab] = useState<"technical" | "hobbies">("technical");
+  const { data: projects, isLoading } = useProjects({ category: workTab, sort: "id", order: "asc" });
   const contactMutation = useContact();
   const [, setLocation] = useLocation();
   const { t } = useLanguage();
-  const [workTab, setWorkTab] = useState<"technical" | "hobbies">("technical");
-
-  const categorizedProjects = useMemo(() => {
-    const list = projects ?? [];
-
-    const normalize = (value: string) =>
-      String(value)
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .trim();
-
-    const techMatchers = [
-      "cinevision ai",
-      "portfolio profissional",
-      "kanban",
-      "genesis",
-      "futuristic",
-      "simulador de entrevista",
-      "interview",
-    ];
-
-    const hobbyMatchers = [
-      "grimorio",
-      "node.js educativo",
-      "nodejs educativo",
-      "pokeview",
-      "pokedex",
-      "cinescope",
-    ];
-
-    const isHobby = (title: string) => {
-      const n = normalize(title);
-      return hobbyMatchers.some((m) => n.includes(m));
-    };
-
-    const isTechnical = (title: string) => {
-      const n = normalize(title);
-      return techMatchers.some((m) => n.includes(m));
-    };
-
-    const technical: typeof list = [];
-    const hobbies: typeof list = [];
-
-    for (const p of list) {
-      // Se não cair em hobbies, vai para técnico (default), para não "sumir" projetos novos.
-      if (isHobby(p.title)) {
-        hobbies.push(p);
-      } else if (isTechnical(p.title)) {
-        technical.push(p);
-      } else {
-        technical.push(p);
-      }
-    }
-
-    return { technical, hobbies };
-  }, [projects]);
+  const safeProjects = useMemo(() => projects ?? [], [projects]);
+  const [turnstileToken, setTurnstileToken] = useState<string | undefined>(undefined);
+  const turnstileSiteKey = (import.meta as any).env?.VITE_TURNSTILE_SITE_KEY as string | undefined;
 
   // Initialize Lenis Smooth Scroll
   useEffect(() => {
@@ -118,7 +66,8 @@ export default function Home() {
   });
 
   const onSubmit = (data: z.infer<typeof insertMessageSchema>) => {
-    contactMutation.mutate(data, {
+    const website = form.getValues("website" as any) as string | undefined;
+    contactMutation.mutate({ ...data, turnstileToken, website }, {
       onSuccess: () => form.reset()
     });
   };
@@ -241,20 +190,20 @@ export default function Home() {
               </TabsList>
 
               <TabsContent value="technical" className="mt-12">
-                {categorizedProjects.technical.length === 0 ? (
+                {safeProjects.length === 0 ? (
                   <div className="text-center py-20 font-mono text-muted-foreground">{t.work.noProjects}</div>
                 ) : (
-                  categorizedProjects.technical.map((project, index) => (
+                  safeProjects.map((project, index) => (
                     <ProjectCard key={project.id} project={project} index={index} />
                   ))
                 )}
               </TabsContent>
 
               <TabsContent value="hobbies" className="mt-12">
-                {categorizedProjects.hobbies.length === 0 ? (
+                {safeProjects.length === 0 ? (
                   <div className="text-center py-20 font-mono text-muted-foreground">{t.work.noProjects}</div>
                 ) : (
-                  categorizedProjects.hobbies.map((project, index) => (
+                  safeProjects.map((project, index) => (
                     <ProjectCard key={project.id} project={project} index={index} />
                   ))
                 )}
@@ -271,7 +220,7 @@ export default function Home() {
             rel="noopener noreferrer"
             className="text-lg font-bold uppercase tracking-widest hover:text-primary transition-colors"
           >
-            Ver mais sites em repositório
+            {t.work.moreSites}
           </a>
           
           <a 
@@ -281,7 +230,7 @@ export default function Home() {
             className="flex items-center gap-3 text-lg font-bold uppercase tracking-widest hover:text-primary transition-colors"
           >
             <Github className="w-6 h-6" />
-            Perfil
+            {t.work.githubProfile}
           </a>
         </div>
       </section>
@@ -295,7 +244,7 @@ export default function Home() {
             <div className="relative group">
               <div className="absolute -inset-4 border-2 border-primary/20 rounded-[2rem] -rotate-3 group-hover:rotate-0 transition-transform duration-500" />
               <div className="relative aspect-[4/5] rounded-2xl overflow-hidden grayscale group-hover:grayscale-0 transition-all duration-500">
-                <img src={profileImg} alt="Profile" className="w-full h-full object-cover" />
+                <img src={profileImg} alt={t.about.profileAlt} className="w-full h-full object-cover" />
               </div>
             </div>
 
@@ -344,40 +293,21 @@ export default function Home() {
               <div className="pt-8 border-t border-white/10">
                 <h4 className="font-display text-white mb-4">{t.about.education}</h4>
                 <p className="text-sm text-muted-foreground mb-6">
-                  <strong className="text-primary">Análise e Desenvolvimento de Sistemas</strong> - FATEC São Paulo (2020-2025)
+                  <strong className="text-primary">{t.about.educationLine.course}</strong> - {t.about.educationLine.institution} ({t.about.educationLine.period})
                 </p>
                 
                 <h4 className="font-display text-white mb-4">{t.about.certifications}</h4>
                 <div className="space-y-3 text-sm text-muted-foreground">
-                  <div>
-                    <p className="text-primary font-semibold mb-1">DIO (Digital Innovation One)</p>
-                    <ul className="space-y-1 ml-4 font-mono text-xs">
-                      <li>• Git e GitHub Focado em PullRequest (ago 2025)</li>
-                      <li>• Formação Github Certification (ago 2025)</li>
-                      <li>• MongoDB - Trabalhando com Bancos não relacionais (jul 2025)</li>
-                      <li>• Introdução ao Tailwind CSS (jul 2025)</li>
-                      <li>• Entendendo a DOM (mar 2025)</li>
-                      <li>• Boas-vindas ao TQI Fullstack Developer (abr 2024)</li>
-                    </ul>
-                  </div>
-                  <div>
-                    <p className="text-primary font-semibold mb-1">SMstudy</p>
-                    <ul className="space-y-1 ml-4 font-mono text-xs">
-                      <li>• Marketing Strategy Fundamentals (mar 2024)</li>
-                    </ul>
-                  </div>
-                  <div>
-                    <p className="text-primary font-semibold mb-1">SCRUMstudy</p>
-                    <ul className="space-y-1 ml-4 font-mono text-xs">
-                      <li>• Scrum Fundamentals Certified (mar 2024)</li>
-                    </ul>
-                  </div>
-                  <div>
-                    <p className="text-primary font-semibold mb-1">AWS (Amazon Web Services)</p>
-                    <ul className="space-y-1 ml-4 font-mono text-xs">
-                      <li>• Getting Started with Cloud Acquisition (mar 2022)</li>
-                    </ul>
-                  </div>
+                  {t.about.certificationGroups.map((group) => (
+                    <div key={group.provider}>
+                      <p className="text-primary font-semibold mb-1">{group.provider}</p>
+                      <ul className="space-y-1 ml-4 font-mono text-xs">
+                        {group.items.map((item) => (
+                          <li key={item}>• {item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -395,14 +325,14 @@ export default function Home() {
             </p>
             
             <div className="mb-8 relative z-10">
-              <p className="text-lg font-display font-bold mb-6">Contato:</p>
+              <p className="text-lg font-display font-bold mb-6">{t.contact.socialTitle}</p>
               <div className="flex gap-4">
                 <a 
                   href="https://wa.me/5511942166646" 
                   target="_blank"
                   rel="noopener noreferrer"
                   className="relative z-10 inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-500 hover:bg-green-600 text-white transition-colors cursor-pointer"
-                  aria-label="WhatsApp"
+                  aria-label={t.contact.aria.whatsapp}
                 >
                   <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
@@ -413,7 +343,7 @@ export default function Home() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="relative z-10 inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors cursor-pointer"
-                  aria-label="GitHub"
+                  aria-label={t.contact.aria.github}
                 >
                   <Github className="w-6 h-6" />
                 </a>
@@ -422,7 +352,7 @@ export default function Home() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="relative z-10 inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-colors cursor-pointer"
-                  aria-label="LinkedIn"
+                  aria-label={t.contact.aria.linkedin}
                 >
                   <Linkedin className="w-6 h-6" />
                 </a>
@@ -432,6 +362,14 @@ export default function Home() {
 
           <div className="bg-secondary/50 p-8 md:p-12 rounded-3xl border border-white/5 backdrop-blur-sm">
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              {/* Honeypot */}
+              <input
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                className="hidden"
+                {...form.register("website" as any)}
+              />
               <div className="space-y-2">
                 <label className="text-sm font-mono uppercase tracking-widest text-muted-foreground">{t.contact.name}</label>
                 <input 
@@ -473,9 +411,20 @@ export default function Home() {
                 )}
               </div>
 
+              {turnstileSiteKey && (
+                <div className="pt-2">
+                  <TurnstileWidget
+                    siteKey={turnstileSiteKey}
+                    onVerify={(token) => setTurnstileToken(token)}
+                    onExpire={() => setTurnstileToken(undefined)}
+                    onError={() => setTurnstileToken(undefined)}
+                  />
+                </div>
+              )}
+
               <button
                 type="submit"
-                disabled={contactMutation.isPending}
+                disabled={contactMutation.isPending || (!!turnstileSiteKey && !turnstileToken)}
                 className="w-full py-4 bg-primary text-black font-display font-bold uppercase tracking-widest hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-8"
               >
                 {contactMutation.isPending ? t.contact.sending : t.contact.sendMessage}

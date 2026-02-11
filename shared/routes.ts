@@ -36,7 +36,12 @@ export const api = {
     create: {
       method: 'POST' as const,
       path: '/api/contact',
-      input: insertMessageSchema,
+      input: insertMessageSchema.extend({
+        // Anti-spam: captcha token (opcional em dev; validado no server quando configurado)
+        turnstileToken: z.string().min(1).optional(),
+        // Honeypot: bots costumam preencher; humanos não veem
+        website: z.string().max(200).optional(),
+      }),
       responses: {
         201: z.custom<typeof messages.$inferSelect>(),
         400: errorSchemas.validation,
