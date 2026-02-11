@@ -353,10 +353,8 @@ export default function Home() {
                     <p className="text-primary font-semibold mb-1">DIO (Digital Innovation One)</p>
                     <ul className="space-y-1 ml-4 font-mono text-xs">
                       <li>• Git e GitHub Focado em PullRequest (ago 2025)</li>
-                      <li>• Formação ChatGPT for Devs (ago 2025)</li>
                       <li>• Formação Github Certification (ago 2025)</li>
                       <li>• MongoDB - Trabalhando com Bancos não relacionais (jul 2025)</li>
-                      <li>• Act Commands - Seu ChatGPT como Assistente Virtual (jul 2025)</li>
                       <li>• Introdução ao Tailwind CSS (jul 2025)</li>
                       <li>• Entendendo a DOM (mar 2025)</li>
                       <li>• Boas-vindas ao TQI Fullstack Developer (abr 2024)</li>
