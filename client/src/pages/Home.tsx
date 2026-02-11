@@ -1,15 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, Link } from "wouter";
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
-import Lenis from 'lenis';
 import { ArrowDown, Github, Linkedin, Twitter, Mail } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
-import ThreeBackground from '@/components/ThreeBackground';
 import Navigation from '@/components/Navigation';
 import ProjectCard from '@/components/ProjectCard';
 import SectionHeading from '@/components/SectionHeading';
@@ -22,7 +17,7 @@ import TurnstileWidget from "@/components/TurnstileWidget";
 
 import profileImg from '@assets/eu_1768220112024.png';
 
-gsap.registerPlugin(ScrollTrigger);
+const LazyThreeBackground = lazy(() => import("@/components/ThreeBackground"));
 
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -39,23 +34,100 @@ export default function Home() {
   const handleTurnstileVerify = useCallback((token: string) => setTurnstileToken(token), []);
   const handleTurnstileExpire = useCallback(() => setTurnstileToken(undefined), []);
   const handleTurnstileError = useCallback(() => setTurnstileToken(undefined), []);
+  const [enableThreeBackground, setEnableThreeBackground] = useState(false);
 
   useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
-      smoothWheel: true,
-    });
+    let cancelled = false;
 
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    const saveData = (navigator as any)?.connection?.saveData === true;
+    const lowMemory =
+      typeof (navigator as any)?.deviceMemory === "number" &&
+      (navigator as any).deviceMemory <= 4;
+
+    // Evita 3D em devices fracos / save-data / reduced motion.
+    if (prefersReducedMotion || saveData || lowMemory) return;
+
+    const idle = (window as any).requestIdleCallback as
+      | ((cb: () => void, opts?: { timeout?: number }) => number)
+      | undefined;
+    const cancelIdle = (window as any).cancelIdleCallback as ((id: number) => void) | undefined;
+
+    if (idle) {
+      const id = idle(() => {
+        if (!cancelled) setEnableThreeBackground(true);
+      }, { timeout: 1500 });
+
+      return () => {
+        cancelled = true;
+        cancelIdle?.(id);
+      };
     }
 
-    requestAnimationFrame(raf);
-    return () => lenis.destroy();
+    const t = window.setTimeout(() => {
+      if (!cancelled) setEnableThreeBackground(true);
+    }, 800);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
+    };
+  }, []);
+
+  useEffect(() => {
+    let lenis: any | null = null;
+    let rafId: number | null = null;
+    let cancelled = false;
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (prefersReducedMotion) return;
+
+    const idle = (window as any).requestIdleCallback as
+      | ((cb: () => void, opts?: { timeout?: number }) => number)
+      | undefined;
+    const cancelIdle = (window as any).cancelIdleCallback as ((id: number) => void) | undefined;
+
+    const start = async () => {
+      const mod = await import("lenis");
+      if (cancelled) return;
+
+      const LenisCtor = (mod as any).default ?? mod;
+      lenis = new LenisCtor({
+        duration: 1.2,
+        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        orientation: "vertical",
+        gestureOrientation: "vertical",
+        smoothWheel: true,
+      });
+
+      const raf = (time: number) => {
+        lenis?.raf?.(time);
+        rafId = requestAnimationFrame(raf);
+      };
+      rafId = requestAnimationFrame(raf);
+    };
+
+    if (idle) {
+      const id = idle(() => void start(), { timeout: 1200 });
+      return () => {
+        cancelled = true;
+        cancelIdle?.(id);
+        if (rafId) cancelAnimationFrame(rafId);
+        lenis?.destroy?.();
+      };
+    }
+
+    const t = window.setTimeout(() => void start(), 500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
+      if (rafId) cancelAnimationFrame(rafId);
+      lenis?.destroy?.();
+    };
   }, []);
 
   const form = useForm({
@@ -74,29 +146,59 @@ export default function Home() {
     });
   };
 
-  useGSAP(() => {
-    gsap.from(".hero-text", {
-      y: 100,
-      opacity: 0,
-      duration: 1,
-      stagger: 0.1,
-      ease: "power4.out",
-      delay: 0.5
-    });
+  useEffect(() => {
+    let cancelled = false;
+    let ctx: any | null = null;
 
-    const isMobile = window.innerWidth < 768;
-    gsap.to(".marquee-inner", {
-      xPercent: -50,
-      repeat: -1,
-      duration: isMobile ? 12 : 15, 
-      ease: "linear",
-    });
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (prefersReducedMotion) return;
 
-  }, { scope: containerRef });
+    const run = async () => {
+      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (cancelled) return;
+
+      gsap.registerPlugin(ScrollTrigger);
+      ctx = gsap.context(() => {
+        gsap.from(".hero-text", {
+          y: 100,
+          opacity: 0,
+          duration: 1,
+          stagger: 0.1,
+          ease: "power4.out",
+          delay: 0.5,
+        });
+
+        const isMobile = window.innerWidth < 768;
+        gsap.to(".marquee-inner", {
+          xPercent: -50,
+          repeat: -1,
+          duration: isMobile ? 12 : 15,
+          ease: "linear",
+        });
+      }, containerRef);
+    };
+
+    // Deixa o app pintar primeiro; depois faz o trabalho pesado de animação.
+    const t = window.setTimeout(() => void run(), 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
+      ctx?.revert?.();
+    };
+  }, []);
 
   return (
     <div ref={containerRef} className="bg-background min-h-screen text-foreground overflow-x-hidden selection:bg-primary selection:text-black">
-      <ThreeBackground />
+      {enableThreeBackground && (
+        <Suspense fallback={null}>
+          <LazyThreeBackground />
+        </Suspense>
+      )}
       <Navigation />
 
       <section className="relative min-h-screen flex flex-col justify-center px-6 md:px-12 pt-20">
