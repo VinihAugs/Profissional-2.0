@@ -15,13 +15,25 @@ Versões antigas ou forks não listados podem não receber correções. Prioriza
 
 **Não abra issue pública** para descrever falhas de segurança (isso expõe outros usuários antes de existir correção).
 
-**Canal único (recomendado): GitHub**
+### Repositório **público** no GitHub
 
-1. No repositório, abra a aba **Security**.
-2. Clique em **Report a vulnerability** (relatório privado).  
-   Isso abre um formulário **dentro do GitHub**; quem reporta não precisa do seu e-mail.
+O GitHub só oferece **Private vulnerability reporting** em repositórios **públicos**. Se o repositório for **privado**, essa opção **não aparece** em **Settings → Advanced Security** — não é um bug da interface.
 
-Para essa opção aparecer, o dono do repo precisa ativar em **Settings** → seção **Security** → **Advanced Security** → **Private vulnerability reporting** → **Enable**. (Em muitos repositórios o GitHub substituiu o nome antigo “Code security and analysis” por **Advanced Security** na lateral.)
+Quando o repo for público e o recurso estiver ativo:
+
+1. Aba **Security** do repositório → área de **advisories** / avisos de segurança.
+2. Botão **Report a vulnerability** (formulário privado no GitHub).
+
+Ativação (só faz sentido com repo **público**): **Settings** → **Security** → **Advanced Security** → **Private vulnerability reporting** → **Enable**.
+
+### Repositório **privado** ou sem o botão acima
+
+Use um canal que não exponha detalhes em issues públicas, por exemplo:
+
+- Formulário de contato ou canal indicado no **site do projeto** (se existir).
+- Mensagem ao mantenedor por um meio que você combine (sem colocar e-mail pessoal no código, se preferir usar apenas o perfil/contato do site).
+
+(O mantenedor pode, após receber o relatório, criar um **security advisory** no GitHub para rastrear a correção, se desejar.)
 
 ### Como você (mantenedor) recebe no e-mail **sem** publicar o endereço no código
 
@@ -60,4 +72,4 @@ Esta política aplica-se a vulnerabilidades **neste repositório** (código, dep
 
 ---
 
-*Política exibida na aba **Security** do GitHub. Ative **Private vulnerability reporting** em **Settings → Security → Advanced Security** para relatórios privados; notificações seguem a conta em [Notifications](https://github.com/settings/notifications).*
+*Relatório privado nativo do GitHub (**Private vulnerability reporting**) existe só em repositórios **públicos**. Em repos privados, use os canais descritos acima. Notificações de alertas (ex.: Dependabot): [Notifications](https://github.com/settings/notifications). Documentação: [Configuring private vulnerability reporting](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/configuring-private-vulnerability-reporting-for-a-repository).*
