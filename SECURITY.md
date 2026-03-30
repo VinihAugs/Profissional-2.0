@@ -21,7 +21,7 @@ Versões antigas ou forks não listados podem não receber correções. Prioriza
 2. Clique em **Report a vulnerability** (relatório privado).  
    Isso abre um formulário **dentro do GitHub**; quem reporta não precisa do seu e-mail.
 
-Para essa opção aparecer, o dono do repo precisa ativar: **Settings** → **Code security and analysis** → **Private vulnerability reporting** → **Enable**.
+Para essa opção aparecer, o dono do repo precisa ativar em **Settings** → seção **Security** → **Advanced Security** → **Private vulnerability reporting** → **Enable**. (Em muitos repositórios o GitHub substituiu o nome antigo “Code security and analysis” por **Advanced Security** na lateral.)
 
 ### Como você (mantenedor) recebe no e-mail **sem** publicar o endereço no código
 
@@ -60,4 +60,4 @@ Esta política aplica-se a vulnerabilidades **neste repositório** (código, dep
 
 ---
 
-*Política exibida na aba **Security** do GitHub. Ative **Private vulnerability reporting** em **Settings → Code security and analysis** para relatórios privados e notificações na conta.*
+*Política exibida na aba **Security** do GitHub. Ative **Private vulnerability reporting** em **Settings → Security → Advanced Security** para relatórios privados; notificações seguem a conta em [Notifications](https://github.com/settings/notifications).*
