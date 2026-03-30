@@ -101,7 +101,17 @@ export async function registerRoutes(
   const shouldSeed =
     process.env.NODE_ENV !== "production" || process.env.SEED_DATABASE === "true";
   if (shouldSeed) {
-    await seedDatabase();
+    try {
+      await seedDatabase();
+    } catch (err) {
+      if (process.env.NODE_ENV === "production") {
+        throw err;
+      }
+      const hint =
+        "Suba o Postgres (ex.: docker compose up -d) e rode npm run db:push. " +
+        "Sem banco, a API /api/* vai falhar, mas o dev server e o Vite sobem.";
+      console.warn(`\n[dev] Seed do banco ignorado: ${hint}\n`, err);
+    }
   }
 
   return httpServer;

@@ -19,6 +19,11 @@ import profileImg from '@assets/eu_1768220112024.png';
 
 const LazyThreeBackground = lazy(() => import("@/components/ThreeBackground"));
 
+/** Dev (.env): mesmo flag do fundo 3D — também habilita marquee quando o OS pede “reduzir movimento”. */
+const despiteReduceMotionDev =
+  import.meta.env.DEV &&
+  ((import.meta as any).env?.VITE_THREE_DESPITE_REDUCE_MOTION as string | undefined) === "true";
+
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [workTab, setWorkTab] = useState<"technical" | "hobbies">("technical");
@@ -44,14 +49,29 @@ export default function Home() {
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    const saveData = (navigator as any)?.connection?.saveData === true;
-    // Só pula 3D em RAM muito baixa (4 GB ainda roda WebGL leve em muitos desktops).
+    // Não usamos connection.saveData aqui: em alguns navegadores fica true e desliga o 3D sem o usuário perceber.
     const lowMemory =
       typeof (navigator as any)?.deviceMemory === "number" &&
-      (navigator as any).deviceMemory <= 2;
+      (navigator as any).deviceMemory <= 1;
 
-    // Evita 3D em devices fracos / save-data / reduced motion.
-    if (prefersReducedMotion || saveData || lowMemory) return;
+    const skipThree =
+      lowMemory || (prefersReducedMotion && !despiteReduceMotionDev);
+
+    if (skipThree) {
+      if (import.meta.env.DEV) {
+        console.info("[Home] 3D background desligado:", {
+          prefersReducedMotion,
+          despiteReduceMotionAvailable: import.meta.env.DEV && prefersReducedMotion,
+          hint:
+            prefersReducedMotion && !despiteReduceMotionDev
+              ? 'Windows: Configurações → Acessibilidade → Efeitos visuais → Ativar "Efeitos de animação". Ou no .env: VITE_THREE_DESPITE_REDUCE_MOTION=true (só desenvolvimento).'
+              : undefined,
+          lowMemory,
+          deviceMemory: (navigator as any).deviceMemory,
+        });
+      }
+      return;
+    }
 
     const idle = (window as any).requestIdleCallback as
       | ((cb: () => void, opts?: { timeout?: number }) => number)
@@ -263,7 +283,13 @@ export default function Home() {
       </section>
 
       <div className="py-12 bg-primary text-black overflow-hidden border-y border-black">
-        <div className="marquee-inner inline-flex w-max flex-nowrap gap-8 whitespace-nowrap motion-safe:animate-marquee-mobile md:motion-safe:animate-marquee">
+        <div
+          className={
+            despiteReduceMotionDev
+              ? "marquee-inner inline-flex w-max flex-nowrap gap-8 whitespace-nowrap animate-marquee-mobile md:animate-marquee"
+              : "marquee-inner inline-flex w-max flex-nowrap gap-8 whitespace-nowrap motion-safe:animate-marquee-mobile md:motion-safe:animate-marquee"
+          }
+        >
           {[...Array(10)].map((_, i) => (
             <span key={i} className="text-4xl md:text-6xl font-display font-bold uppercase tracking-tight">
               {t.marquee.text}

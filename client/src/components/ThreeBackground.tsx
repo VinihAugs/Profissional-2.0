@@ -18,11 +18,13 @@ function ParticleField() {
   }, []);
 
   useFrame((state, delta) => {
-    ref.current.rotation.x -= delta / 10;
-    ref.current.rotation.y -= delta / 15;
-    
+    const mesh = ref.current;
+    if (!mesh) return;
+
+    mesh.rotation.x -= delta / 10;
+    mesh.rotation.y -= delta / 15;
     const time = state.clock.getElapsedTime();
-    ref.current.position.y = Math.sin(time / 4) * 0.2;
+    mesh.position.y = Math.sin(time / 4) * 0.2;
   });
 
   return (
@@ -44,7 +46,13 @@ function ParticleField() {
 export default function ThreeBackground() {
   return (
     <div className="fixed inset-0 z-0 opacity-40 pointer-events-none">
-      <Canvas camera={{ position: [0, 0, 1] }}>
+      <Canvas
+        camera={{ position: [0, 0, 1] }}
+        frameloop="always"
+        gl={{ alpha: true, antialias: true }}
+        className="h-full w-full"
+        style={{ width: "100%", height: "100%" }}
+      >
         <ParticleField />
       </Canvas>
     </div>
