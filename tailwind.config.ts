@@ -97,10 +97,17 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        /** Metade da faixa é cópia idêntica → -50% fecha o loop sem GSAP */
+        marquee: {
+          from: { transform: "translate3d(0,0,0)" },
+          to: { transform: "translate3d(-50%,0,0)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "marquee": "marquee 15s linear infinite",
+        "marquee-mobile": "marquee 12s linear infinite",
       },
     },
   },

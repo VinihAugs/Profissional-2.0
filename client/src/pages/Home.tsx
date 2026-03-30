@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, Link } from "wouter";
 import { ArrowDown, Github, Linkedin, Twitter, Mail } from 'lucide-react';
 import { useForm } from 'react-hook-form';
@@ -45,9 +45,10 @@ export default function Home() {
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
     const saveData = (navigator as any)?.connection?.saveData === true;
+    // Só pula 3D em RAM muito baixa (4 GB ainda roda WebGL leve em muitos desktops).
     const lowMemory =
       typeof (navigator as any)?.deviceMemory === "number" &&
-      (navigator as any).deviceMemory <= 4;
+      (navigator as any).deviceMemory <= 2;
 
     // Evita 3D em devices fracos / save-data / reduced motion.
     if (prefersReducedMotion || saveData || lowMemory) return;
@@ -177,23 +178,23 @@ export default function Home() {
     return () => io.disconnect();
   }, [shouldShowTurnstile, enableTurnstile]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let cancelled = false;
-    let ctx: any | null = null;
+    let ctx: gsap.Context | null = null;
 
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
     if (prefersReducedMotion) return;
 
-    const run = async () => {
-      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
-        import("gsap"),
-        import("gsap/ScrollTrigger"),
-      ]);
-      if (cancelled) return;
+    const root = containerRef.current;
+    if (!root) return;
 
-      gsap.registerPlugin(ScrollTrigger);
+    void (async () => {
+      const { default: gsap } = await import("gsap");
+      if (cancelled) return;
+      if (!containerRef.current) return;
+
       ctx = gsap.context(() => {
         gsap.from(".hero-text", {
           y: 100,
@@ -203,23 +204,12 @@ export default function Home() {
           ease: "power4.out",
           delay: 0.5,
         });
+      }, root);
+    })();
 
-        const isMobile = window.innerWidth < 768;
-        gsap.to(".marquee-inner", {
-          xPercent: -50,
-          repeat: -1,
-          duration: isMobile ? 12 : 15,
-          ease: "linear",
-        });
-      }, containerRef);
-    };
-
-    // Deixa o app pintar primeiro; depois faz o trabalho pesado de animação.
-    const t = window.setTimeout(() => void run(), 0);
     return () => {
       cancelled = true;
-      window.clearTimeout(t);
-      ctx?.revert?.();
+      ctx?.revert();
     };
   }, []);
 
@@ -273,7 +263,7 @@ export default function Home() {
       </section>
 
       <div className="py-12 bg-primary text-black overflow-hidden border-y border-black">
-        <div className="marquee-inner whitespace-nowrap flex gap-8">
+        <div className="marquee-inner inline-flex w-max flex-nowrap gap-8 whitespace-nowrap motion-safe:animate-marquee-mobile md:motion-safe:animate-marquee">
           {[...Array(10)].map((_, i) => (
             <span key={i} className="text-4xl md:text-6xl font-display font-bold uppercase tracking-tight">
               {t.marquee.text}
