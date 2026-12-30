@@ -1,64 +1,14 @@
-import { z } from 'zod';
-import { insertMessageSchema, insertProjectSchema, projects, messages } from './schema.js';
-
-export const errorSchemas = {
-  validation: z.object({
-    message: z.string(),
-    field: z.string().optional(),
-  }),
-  notFound: z.object({
-    message: z.string(),
-  }),
-  internal: z.object({
-    message: z.string(),
-  }),
-};
-
-export const api = {
-  projects: {
-    list: {
-      method: 'GET' as const,
-      path: '/api/projects',
-      responses: {
-        200: z.array(z.custom<typeof projects.$inferSelect>()),
-      },
-    },
-    get: {
-      method: 'GET' as const,
-      path: '/api/projects/:id',
-      responses: {
-        200: z.custom<typeof projects.$inferSelect>(),
-        404: errorSchemas.notFound,
-      },
-    },
-  },
-  contact: {
-    create: {
-      method: 'POST' as const,
-      path: '/api/contact',
-      input: insertMessageSchema.extend({
-        turnstileToken: z.string().min(1).optional(),
-        website: z.string().max(200).optional(),
-      }),
-      responses: {
-        201: z.custom<typeof messages.$inferSelect>(),
-        400: errorSchemas.validation,
-      },
-    },
-  },
-};
-
-export function buildUrl(path: string, params?: Record<string, string | number>): string {
-  let url = path;
-  if (params) {
-    Object.entries(params).forEach(([key, value]) => {
-      if (url.includes(`:${key}`)) {
-        url = url.replace(`:${key}`, String(value));
-      }
-    });
-  }
-  return url;
-}
-
-export type ProjectResponse = z.infer<typeof api.projects.list.responses[200]>[number];
-export type MessageInput = z.infer<typeof api.contact.create.input>;
+import { z } from "zod";
+export const contact = z
+  .object({
+    name: z.string().trim().min(2).max(80),
+    email: z.string().trim().email().max(120),
+    message: z.string().trim().min(10).max(2000),
+    website: z.literal("").optional(),
+    turnstileToken: z.string().trim().min(1).max(2048),
+  })
+  .strict();
+export type Message = Pick<
+  z.infer<typeof contact>,
+  "name" | "email" | "message"
+>;

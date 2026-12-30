@@ -1,112 +1,45 @@
-import "dotenv/config";
-import express, { type Request, Response, NextFunction } from "express";
+import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
-import cors from "cors";
-import rateLimit from "express-rate-limit";
-import { registerRoutes } from "./routes.js";
-import { createServer } from "http";
-
-declare module "http" {
-  interface IncomingMessage {
-    rawBody: unknown;
-  }
-}
-
-export function log(message: string, source = "express") {
-  const formattedTime = new Date().toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-  });
-
-  console.log(`${formattedTime} [${source}] ${message}`);
-}
-
-export async function createApp() {
+import { rateLimit } from "express-rate-limit";
+import { createServer } from "node:http";
+import { services, registerRoutes } from "./routes.js";
+export const log = console.log;
+export async function createApp(deps = services) {
   const app = express();
-  const httpServer = createServer(app);
-
-  app.set("trust proxy", 1);
-
+  if (process.env.TRUST_PROXY === "1") app.set("trust proxy", 1);
+  const cf = "https://challenges.cloudflare.com";
   app.use(
     helmet({
-      contentSecurityPolicy: process.env.NODE_ENV === "production" ? undefined : false,
-    }),
-  );
-
-  app.use(
-    cors({
-      origin:
+      contentSecurityPolicy:
         process.env.NODE_ENV === "production"
-          ? process.env.ALLOWED_ORIGIN?.split(",") || true
-          : true,
-      credentials: true,
+          ? {
+              directives: {
+                scriptSrc: ["'self'", cf],
+                frameSrc: [cf],
+                connectSrc: ["'self'", cf],
+                upgradeInsecureRequests: null,
+              },
+            }
+          : false,
     }),
   );
-
-  const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 100,
-    message: "Too many requests from this IP, please try again later.",
-  });
-
-  app.use("/api/", limiter);
-
-  const contactLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 5,
-    message: "Too many contact requests, please try again later.",
-  });
-
-  app.use("/api/contact", contactLimiter);
-
-  app.use(
-    express.json({
-      limit: "10mb",
-      verify: (req, _res, buf) => {
-        req.rawBody = buf;
-      },
-    }),
-  );
-
-  app.use(express.urlencoded({ extended: false, limit: "10mb" }));
-
-  app.use((req, res, next) => {
-    const start = Date.now();
-    const path = req.path;
-    let capturedJsonResponse: Record<string, any> | undefined = undefined;
-
-    const originalResJson = res.json;
-    res.json = function (bodyJson, ...args) {
-      capturedJsonResponse = bodyJson;
-      return originalResJson.apply(res, [bodyJson, ...args]);
-    };
-
-    res.on("finish", () => {
-      const duration = Date.now() - start;
-      if (path.startsWith("/api")) {
-        let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-        if (capturedJsonResponse) {
-          logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
-        }
-        log(logLine);
-      }
+  const limit = (max: number) =>
+    rateLimit({
+      windowMs: 900000,
+      max,
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: { code: "rate" },
     });
-
-    next();
-  });
-
-  await registerRoutes(httpServer, app);
-
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
-
-    res.status(status).json({ message });
-  });
-
-  return { app, httpServer };
+  app.use("/api", limit(100));
+  app.use("/api/contact", limit(5));
+  app.use(express.json({ limit: "16kb" }));
+  registerRoutes(app, deps);
+  const errors: ErrorRequestHandler = (err, _req, res, _next) => {
+    res
+      .status(err.status === 413 ? 413 : err.status === 400 ? 400 : 500)
+      .json({ code: "request_failed" });
+  };
+  app.use(errors);
+  return { app, httpServer: createServer(app) };
 }
-
-
