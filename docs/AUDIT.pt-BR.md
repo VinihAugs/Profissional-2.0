@@ -2,7 +2,53 @@
 
 30/12/2026 · VinihAugs/Profissional-2.0 · checkpoint técnico em feat/portfolio-3, antes do redesign.
 
-## Ponto de partida
+## 31/12/2026 · Redesign e Creative Lab
+
+Base de comparação `4d3a96db824f688f18b5584d8f7658d72bb3ac4f`. A [galeria](visual/README.md) contém 48 capturas reais da nova apresentação, incluindo os cinco estudos de caso. O backend, o lockfile, o módulo de voz e a configuração da Vercel permanecem inalterados.
+
+### Apresentação e navegação
+
+- A home combina uma figura estática em SVG, indicadores profissionais, cinco projetos e atalhos de contato. Tokens em client/src/index.css definem tipografia, superfícies, foco, espaçamento e transições. O layout muda em 700 e 1000 px. Estilos de cases e do laboratório acompanham as rotas.
+- O menu compacto admite Escape e devolve foco ao botão. As páginas usam o idioma persistido. O perfil permite incluir vínculos, idiomas e arquivo de currículo confirmados. Até lá, a seção de idiomas descreve apenas a disponibilidade do site. Revisão por falante nativo de japonês pendente.
+- A home inclui um resumo estático de /lab. O módulo da página e o de /lab/beyond-the-surface são carregados separadamente sob demanda. /secret abre a mesma experiência. [Comandos e privacidade](secret.md). The Hiring Quest é somente uma apresentação conceitual.
+- As páginas de projeto mantêm os links para os relatórios técnicos de origem. Os nomes na faixa de arquitetura identificam os componentes principais. O texto explica o caminho dos dados.
+
+### Origem das imagens
+
+As capturas foram verificadas visualmente e codificadas em WebP. A validação no navegador confere dimensões e decodificação. Sem uso de contas, credenciais ou mensagens reais.
+
+| Projeto | Material usado |
+|---|---|
+| Genesis | Captura do [catálogo público](https://genesis-ecommerce.vercel.app/products) com API bloqueada e [carrinho de teste](https://github.com/VinihAugs/GenesisEcommerce/blob/HEAD/docs/cart-checkout.png). Pix simulado. |
+| YODA COMMS | [Sala de teste](https://github.com/VinihAugs/MyDiscord/blob/HEAD/docs/screenshots/room.png) com dois participantes fictícios. |
+| AI Interview Pro | [Entrevista de demonstração](https://github.com/VinihAugs/entrevista_2.0/blob/HEAD/docs/interview.png). |
+| Arcane Registry | [Ficha fictícia de Lyra](https://github.com/VinihAugs/RPG/blob/HEAD/docs/screens/en/sheet.png). |
+| CineScope | [Catálogo](https://github.com/VinihAugs/cinescope/blob/HEAD/docs/images/catalog.png) e [detalhes](https://github.com/VinihAugs/cinescope/blob/HEAD/docs/images/details.png) do aplicativo com dados de teste. Sem validação do TMDB real. |
+
+### Resultados e custo
+
+Mesmo método do checkpoint, build Vite no Windows com Node 22.22.0, sem chave de formulário. Soma dos tamanhos decimais arredondados informados pelo Vite. Os módulos lazy entram na soma. Não representa tráfego da primeira visita.
+
+| Medida | Checkpoint | Redesign | Variação |
+|---|---:|---:|---:|
+| JavaScript total | 269,85 kB | 282,36 kB | +12,51 kB |
+| Maior chunk | 254,39 kB | 262,57 kB | +8,18 kB |
+| Maior chunk gzip | 81,59 kB | 84,63 kB | +3,04 kB |
+| CSS total | 6,81 kB | 15,12 kB | +8,31 kB |
+
+JS em kB por página além do index, Lab 1,52 · Contact 2,34 · About 3,14 · Projects 3,27 · Secret 9,52. O menu, SVG, catálogo ampliado e resumos aumentam o JS inicial. O CSS geral mede 9,79 kB (3,22 gzip). O restante inclui 3,81 kB da lanterna, 0,88 dos estudos e 0,64 do Lab. O crescimento de CSS reflete o novo sistema visual e as variantes responsivas. Não há dependências adicionais.
+
+- PASS local em npm run ci, com lint, TypeScript, quatro testes Node, build e quinze testes Playwright. npm audit sem alertas. git diff --check sem erros. O contrato das imagens secundárias foi corrigido após uma falha intermediária do TypeScript.
+- PASS em Chromium com movimento reduzido, sem WebGL. Capturas inspecionadas nas larguras 320, 390, 768 e 1440, sem overflow horizontal detectado. Foram ajustados o espaçamento do título em mobile e o conteúdo do contato sem chave. Testes adicionais em PT-BR e JA a 320 px. Axe sem violações detectadas nas 12 rotas a 1440 px, na home a 390 px, no diálogo sem voz e no formulário com mock.
+- MOCK para voz, Turnstile, envio, persistência e erros de rede. NOT TESTED para microfone físico, serviços de produção, leitor de tela, zoom real, outros motores, Lighthouse e métricas de campo. A verificação automatizada não estabelece conformidade integral com WCAG.
+
+---
+
+## Histórico da fundação técnica de 30/12/2026
+
+As seções abaixo registram as medições e telas anteriores ao redesign.
+
+### Ponto de partida
 
 HEAD `a5a41663f212d2d0e1aee17d127a93c224321fc5`. Árvore e índice inicialmente limpos. Conferidos remoto, status, diff, inventário rastreado, lockfile npm, build, vercel.json e fluxos principais do cliente e servidor. A inspeção de componentes auxiliares, binários, documentação antiga e histórico foi parcial. A leitura automatizada dos arquivos não equivale a uma revisão manual linha a linha.
 
@@ -26,7 +72,7 @@ Mesmas dimensões iniciais de viewport, altura 900. Capturas novas de página in
 
 ## Revisão da experiência original
 
-O módulo [Lanterna](secret.md) restaura o seletor, os três cartões e a citação de a5a4166, o feixe por mouse ou toque, o guia e os quatro comandos de voz. O layout compartilhado, o botão Revelar e a saída sem microfone foram preservados. A textura passou a ser local em CSS. A futura migração para Creative Lab não foi implementada.
+O módulo [Lanterna](secret.md) restaura o seletor, os três cartões e a citação de a5a4166, o feixe por mouse ou toque, o guia e os quatro comandos de voz. O layout compartilhado, o botão Revelar e a saída sem microfone foram preservados. A textura passou a ser local em CSS. A integração com o Creative Lab foi realizada posteriormente, conforme a seção de 31/12.
 
 O novo build separa o CSS geral (3,00 kB) do CSS de /secret (3,81 kB). O JavaScript da rota mede 10,27 kB, ou 5,15 kB gzip. Os quatro testes adicionais passaram em Chromium. Axe não encontrou violações no diálogo sem suporte de voz. Reconhecimento, comandos, erro e interrupções foram simulados. Não houve acesso a microfone físico. A restauração da lanterna não exigiu dependências adicionais.
 

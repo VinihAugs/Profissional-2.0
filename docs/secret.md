@@ -1,6 +1,6 @@
-# Lanterna de /secret
+# Beyond the Surface
 
-A rota preserva a experiência de mouse e voz do commit a5a4166. Não há rota Creative Lab nesta versão. As capturas mostram a [escolha sem voz](secret-choice.png), o [feixe](secret-pointer.png), o [guia com reconhecimento simulado](secret-voice.png) e o mural revelado em [desktop](secret-1440.png) e [mobile](secret-390.png).
+A rota preserva a experiência de mouse e voz do commit a5a4166. O Creative Lab em /lab abre /lab/beyond-the-surface. A rota /secret continua disponível. As capturas mostram a [escolha sem voz](secret-choice.png), o [feixe](secret-pointer.png), o [guia com reconhecimento simulado](secret-voice.png) e o mural revelado em [desktop](visual/lab-beyond-the-surface-1440.png) e [mobile](visual/lab-beyond-the-surface-390.png).
 
 ## Uso
 
@@ -26,7 +26,7 @@ Iluminação e dissolução são independentes. Para restaurar o texto no escuro
 - [content.ts](../client/src/features/flashlight/content.ts) mantém os textos originais exibidos em português e inglês e uma versão japonesa a revisar.
 - [flashlight.css](../client/src/features/flashlight/flashlight.css) concentra o fundo preto texturizado, destaque neon, cartões coloridos, cursor luminoso, raios de 180 e 280 px e dissolução por desfoque. A textura CSS local substitui a imagem remota. O movimento reduzido desativa transições e pulsação.
 
-Para uma futura mudança de seção, reutilize FlashlightWall sob LanguageProvider e preserve a remontagem por idioma, o carregamento lazy e o endereço antigo. Os controles permanecem visíveis e o layout compartilhado continua acessível fora do diálogo.
+Ambas as rotas carregam o mesmo FlashlightWall sob LanguageProvider. Voltar leva ao laboratório no novo endereço e à home no endereço anterior. Os controles permanecem visíveis e o layout compartilhado continua acessível fora do diálogo.
 
 ## Validação
 

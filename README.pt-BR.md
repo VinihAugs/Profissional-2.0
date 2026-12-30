@@ -12,7 +12,7 @@ O Compose local opcional exige POSTGRES_PASSWORD no shell e expõe o Postgres ap
 
 ## Manutenção
 
-React e Wouter compartilham navegação, idioma, foco e metadados. A home leva a /projects, /projects/:slug, /about, /contact e [/secret](docs/secret.md). Edite [shared/catalog.ts](shared/catalog.ts) na ordem de exibição, preserve IDs e slugs e preencha cada texto em EN, PT-BR e JA. Valide os links e salve WebP 1440 × 900 sem dados sensíveis em client/public. Revise alt, foco, zoom e movimento reduzido. O catálogo Zod alimenta a SPA e GET /api/projects. IDs editoriais substituem os IDs do banco. Datas são nulas, ordenação por data segue a editorial e hobbies retorna lista vazia. A tabela antiga permanece.
+React e Wouter compartilham navegação, idioma, foco e metadados. A home leva a /projects, /projects/:slug, /about, /contact e /lab. [Beyond the Surface](docs/secret.md) abre em /lab/beyond-the-surface e /secret por compatibilidade. The Hiring Quest está em fase conceitual. Edite [shared/catalog.ts](shared/catalog.ts) na ordem de exibição, preserve IDs e slugs e preencha cada texto em EN, PT-BR e JA. Valide os links e salve WebP sem dados sensíveis em client/public. Registre dimensões reais, categoria, cor, componentes da arquitetura e, se aplicável, imagem secundária. Consulte a [galeria de validação](docs/visual/README.md). Revise alt, foco, zoom e movimento reduzido. O catálogo Zod alimenta a SPA e GET /api/projects. IDs editoriais substituem os IDs do banco. Datas são nulas, ordenação por data segue a editorial e hobbies retorna lista vazia. A tabela antiga permanece.
 
 ## Operação
 
