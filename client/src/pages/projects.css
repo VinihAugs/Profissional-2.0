@@ -1,0 +1,62 @@
+.filters,
+.siblings {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-block: var(--gap);
+}
+.filters select {
+  margin-left: 8px;
+}
+.study > .eyebrow {
+  margin-top: var(--space);
+  color: var(--tone-text);
+}
+.study figure {
+  margin: var(--space) auto;
+  text-align: center;
+}
+.study figure img {
+  width: 100%;
+  display: block;
+  height: auto;
+  max-width: 980px;
+  margin: auto;
+  border-radius: var(--radius);
+}
+.study figcaption {
+  color: var(--muted);
+  margin-top: 14px;
+  font-size: 0.9rem;
+}
+.study .rows a {
+  display: inline-block;
+  margin-top: 16px;
+  color: var(--tone-text);
+}
+.flow {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 0;
+  list-style: none;
+  font: var(--mono);
+  margin: 24px 0 0;
+}
+.flow li {
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--tone);
+  border-radius: 6px;
+}
+.siblings {
+  border-top: 1px solid var(--line);
+  padding-top: var(--gap);
+  font-weight: bold;
+}
+.siblings a {
+  color: var(--ink);
+}
