@@ -1,0 +1,238 @@
+.flash-back {
+  display: inline-block;
+  margin-top: 1.2rem;
+}
+.flash {
+  --radius: 280px;
+  --dot: 24px;
+}
+.flash-dialog,
+.flash-hint {
+  width: min(92vw, 560px);
+  border-radius: 28px;
+  border: 1px solid #484848;
+  color: #fff;
+  background: #101010f5;
+  padding: clamp(20px, 4vw, 40px);
+  box-shadow: 0 0 70px #0009;
+}
+.flash-dialog::backdrop {
+  background: #000d;
+  backdrop-filter: blur(15px);
+}
+.flash-dialog h2,
+.flash-hint h2 {
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0;
+  line-height: 1.25;
+}
+.flash-dialog p,
+.flash-hint p {
+  font-size: 1rem;
+}
+.flash-dialog > div,
+.flash-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.flash-dialog button,
+.flash-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.94rem;
+}
+.flash-dialog button {
+  flex: 1 1 185px;
+  justify-content: center;
+  padding: 18px 10px;
+  border-radius: 16px;
+}
+.flash-dialog button + button,
+.flash-bar button:first-child {
+  color: #fff;
+  background: #191919;
+  border: 1px solid #666;
+}
+.flash-dialog button + button:hover,
+.flash-bar button:first-child:hover {
+  border-color: var(--accent);
+}
+.flash-dialog .flash-link {
+  background: transparent;
+  color: var(--accent);
+  text-decoration: underline;
+  margin-top: 10px;
+}
+.flash-bar {
+  padding: 14px 0;
+  position: sticky;
+  top: 0;
+  background: #0b0b0bf5;
+  z-index: 1;
+}
+.flash-bar svg,
+.flash-dialog svg {
+  flex: none;
+  width: 22px;
+}
+.flash-bar [role="status"]:empty {
+  display: none;
+}
+.flash-bar [role="status"] {
+  color: #95f3ac;
+}
+.flash-wall {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 78svh;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+  background-color: #0a0a0a;
+  background-image: radial-gradient(#ffffff10 0.8px, transparent 1px);
+  background-size: 5px 5px;
+}
+.flash-copy {
+  padding: clamp(18px, 4vw, 48px);
+  pointer-events: none;
+}
+.flash-copy h1 {
+  text-align: center;
+  font-size: clamp(2rem, 7.5vw, 7rem);
+  font-weight: 950;
+  font-style: italic;
+  letter-spacing: -0.06em;
+  margin: 0 0 0.6em;
+}
+.flash-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 266px), 1fr));
+  gap: clamp(25px, 3vw, 48px);
+}
+.flash-cards article {
+  border-left: 4px solid var(--tone);
+  padding-left: 20px;
+  --tone: var(--accent);
+}
+.flash-cards article:nth-child(2) {
+  --tone: #7eb9ff;
+}
+.flash-cards article:nth-child(3) {
+  --tone: #c59bff;
+}
+.flash-cards h2 {
+  color: var(--tone);
+  font-size: 1.45rem;
+  margin: 0 0 0.65em;
+}
+.flash-cards p {
+  margin: 0;
+  font-size: 1rem;
+}
+.flash-copy blockquote {
+  text-align: center;
+  margin: 3rem auto 1rem;
+  font: 1.15rem/1.5 monospace;
+}
+.flash-copy[data-faded="true"] {
+  opacity: 0;
+  filter: blur(40px) brightness(0.5);
+  transform: scale(0.95) translateY(20px);
+}
+.flash-mask {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #000;
+}
+.flash-wall[data-lit="true"] .flash-mask {
+  opacity: 0;
+}
+.flash-wall[data-inside="true"] {
+  cursor: none;
+}
+.flash-wall[data-inside="true"] .flash-mask {
+  background: radial-gradient(
+    circle var(--radius) at var(--x) var(--y),
+    transparent,
+    #000000fa 80%,
+    black
+  );
+}
+.flash-wall[data-inside="true"] .flash-mask:after {
+  content: "";
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--dot);
+  height: var(--dot);
+  transform: translate(-50%, -50%);
+  background: #fff5;
+  border-radius: 50%;
+  filter: blur(3px);
+}
+.flash-hint {
+  position: absolute;
+  top: min(36svh, 50%);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(94%, 490px);
+  text-align: center;
+  pointer-events: none;
+}
+.flash-hint strong {
+  color: var(--accent);
+}
+.flash-hint p:nth-child(3) strong {
+  color: #7eb9ff;
+}
+.flash-hint p:nth-child(4) strong {
+  color: #ff9393;
+}
+.flash-hint p:nth-child(5) strong {
+  color: #95f3ac;
+}
+.flash-wall[data-inside="true"] .flash-hint {
+  display: none;
+}
+@media (max-width: 767px) {
+  .flash {
+    --radius: 180px;
+    --dot: 16px;
+  }
+  .flash-bar button {
+    padding: 10px;
+  }
+  .flash-hint {
+    top: min(40%, max(250px, 35svh));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flash-copy {
+    transition:
+      opacity 2.8s,
+      filter 2.8s,
+      transform 2.8s;
+  }
+  .flash-mask {
+    transition: opacity 1.5s;
+  }
+  .flash-wall[data-inside="true"] .flash-mask {
+    transition: none;
+  }
+  .flash-copy blockquote,
+  .flash-bar [role="status"] {
+    animation: flash-pulse 2.4s ease-in-out 2;
+  }
+  @keyframes flash-pulse {
+    50% {
+      opacity: 0.72;
+    }
+  }
+}
