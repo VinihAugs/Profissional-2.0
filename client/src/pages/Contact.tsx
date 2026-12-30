@@ -144,8 +144,16 @@ export default function Contact() {
     }
   }
   return (
-    <section>
+    <section className="page contact">
+      <div className="eyebrow">Vinicius Augusto</div>
       <h1>{t("Contact", "Contato", "お問い合わせ")}</h1>
+      <p className="lead">
+        {t(
+          "Have a web or mobile role in mind? I’d like to hear about your team, the product and the problems you’re working on.",
+          "Tem uma vaga em web ou mobile? Gostaria de conhecer a equipe, o produto e os desafios que estão resolvendo.",
+          "ウェブ・モバイル開発の求人について、チームやプロダクト、取り組んでいる課題をぜひお聞かせください。",
+        )}
+      </p>
       <div className="actions">
         <Social />
       </div>
