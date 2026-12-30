@@ -1,232 +1,33 @@
-# Profissional 2.0 — Web Portfolio Builder
+# VINICIUS.DEV
 
-Portfólio interativo com foco em **apresentação profissional**, **experiência visual** e **backend simples e robusto** para armazenar projetos e mensagens de contato. O projeto combina uma interface moderna (animações, smooth scroll e background 3D) com uma API leve para listar projetos e receber contatos.
+[Português brasileiro](README.pt-BR.md) · [Engineering audit](docs/AUDIT.pt-BR.md) · [Security](SECURITY.md)
 
-> **Status**: produção na Vercel (frontend + API Serverless) + Postgres gerenciado.
+Vinicius Augusto’s frontend portfolio. React, Wouter and Vite serve an English-first application with Brazilian Portuguese and Japanese options. Public pages work without a database, a GPU or third-party scripts.
 
----
+## Local development
 
-## Visão geral (o que este projeto entrega)
+Use Node 22 and npm. Run `npm ci`, then `npm run dev` on 127.0.0.1:5000. No environment file is required. Supply variables through your shell. For local use with an isolated database you can run `node --env-file=.env.local --import tsx server/index.ts` after preparing your own ignored file from [.env.example](.env.example). Never load a historical .env. Only VITE_TURNSTILE_SITE_KEY belongs in the client build. No credentials are needed for tests.
 
-- **Página única** (Home) com seções de Hero, Trabalhos, Sobre e Contato.
-- **Projetos em destaque** com **tabs** para separar **Técnico** e **Hobbies**.
-- **Experiência interativa “Secret”**:
-  - modo **Mouse** (efeito lanterna com máscara radial)
-  - modo **Voz** (comandos por reconhecimento de fala)
-  - toggle no topo para alternar modo sem reload.
-- **API** para:
-  - listar projetos (`GET /api/projects`)
-  - receber mensagens do formulário (`POST /api/contact`)
-- **Persistência em Postgres**:
-  - projetos e mensagens ficam armazenados no banco.
-- **E-mail de contato** via **Resend** (enviado pelo backend).
+Run `npx playwright install chromium` once and `npm run ci` for lint, TypeScript, Node tests, build and browser tests. Run `npm audit` separately. Set CAPTURE=1 to refresh screenshots. CHROME_PATH optionally selects a local executable. The preview on port 4173 serves static files. Tests intercept the form on a separate Vite server on 4174. Use `npm run build` then `npm start` for Express with the built frontend. Startup never seeds or migrates.
 
----
+The optional local Compose setup requires POSTGRES_PASSWORD in the shell and binds PostgreSQL to loopback. Its default port is 5433. Use a disposable password and keep environment files outside version control.
 
-## Arquitetura (entendível em qualquer nível)
+## Architecture
 
-Este repositório é dividido em 3 partes principais:
+- Home links to /projects, /projects/:slug, /about, /contact and the optional [/secret](docs/secret.md) experiment. The shared layout owns focus, navigation and localized metadata. The language selector persists when storage is available.
+- Edit [shared/catalog.ts](shared/catalog.ts) in editorial order. Keep existing positive IDs and slugs stable. Provide English, Brazilian Portuguese and Japanese strings in that order. Check public URLs and add a sanitized 1440 × 900 WebP to client/public with localized alt text. The Zod contract checks data when imported. Run tests before release.
+- GET /api/projects and /api/projects/:id expose the editorial catalog in English. IDs differ from database records. Dates are null, createdAt sorting uses editorial order and hobbies returns an empty list. The legacy projects table remains intact. GET /api/health only indicates application liveness.
+- Vercel uses vercel.json, dist/public and api/[...path].ts. Deploy a protected preview first. Verify direct URLs, assets, API routing, security headers and captcha with isolated credentials. HTML is a SPA shell. Route titles and descriptions update in JavaScript. Crawlers without JS get generic metadata and missing URLs can return HTTP 200. Prerendering would require a build-time route manifest, per-locale URLs and hydration tests. There is no SSR.
+- Native navigation, visible focus, skip link, reduced motion and static artwork keep interaction independent of animation. Review keyboard, zoom, Japanese text and assistive technology manually after layout changes.
 
-- **`client/`**: aplicação React (Vite).  
-  Aqui ficam páginas, componentes, animações e toda a UI.
-- **`server/`**: backend Express (montado para rodar como Serverless na Vercel).  
-  Expõe rotas `GET/POST` e conversa com o banco.
-- **`shared/`**: contratos e schemas (Zod + Drizzle).  
-  Garante que backend e frontend falem “a mesma língua” nos tipos/validações.
+## Contact operations
 
-### Como roda na Vercel
-Na Vercel, a API roda como **Serverless Function** em `api/[...path].ts`, que inicializa o app Express e encaminha requisições para as rotas do backend. O frontend é buildado e servido como **SPA** (com fallback para `index.html`).
+POST /api/contact accepts JSON up to 16 KiB. The public site key enables the form. TURNSTILE_SECRET_KEY, TURNSTILE_HOSTNAME (exact host without scheme) and DATABASE_URL are required for acceptance. The server verifies action contact. A missing configuration fails closed. Use a trusted TLS certificate in production. PG_POOL_MAX defaults to two connections per instance. HOST and PORT control standalone binding. Set TRUST_PROXY=1 only behind one verified proxy that replaces forwarded addresses. No cross-origin access is enabled. Rate limits are local to each instance (five contact attempts and 100 API requests per 15 minutes). Verify proxy behavior in preview.
 
-Arquivos importantes:
-- **`vercel.json`**: roteamento (SPA + `/api/*`).
-- **`api/[...path].ts`**: handler serverless para as rotas da API.
+201 means the messages row was saved. RESEND_API_KEY, FROM_EMAIL and CONTACT_EMAIL together enable best-effort text notifications via Resend REST. There is no delivery guarantee, queue or automatic retry. Check the inbox and database before repeating an ambiguous request. Limit staff access, define a retention period and arrange deletion including backups and email copies. No automatic purge is installed. Cloudflare handles verification. No messages or provider details are logged by application handlers.
 
----
+No schema change is required for existing installations. For a fresh database, review shared/schema.ts and generate a SQL proposal with `npm run db:generate`. Compare against a disposable clone before approving SQL separately. Never apply a generated initial migration to existing tables blindly. Back up before any future schema change. Roll back by restoring a verified deployment with compatible environment variables and startup migrations disabled.
 
-## Stack / Bibliotecas
+## Attribution
 
-### Frontend
-- **React** + **TypeScript**
-- **Vite** (build e dev server)
-- **TailwindCSS** + componentes UI (Radix-based)
-- **TanStack Query** (data fetching/cache)
-- **Framer Motion** (animações de entrada em cards)
-- **GSAP + ScrollTrigger** (animações de texto/marquee e efeitos controlados por scroll)
-- **Lenis** (smooth scroll)
-- **Three.js (@react-three/fiber + drei)** (background 3D)
-- **Lucide** (ícones)
-- **Wouter** (roteamento leve)
-
-### Backend
-- **Node.js** + **Express**
-- **Drizzle ORM** + **pg**
-- **Zod** (validação)
-- **express-rate-limit** (proteção contra abuso)
-- **Helmet** (headers de segurança)
-- **CORS** (controle de origem)
-- **Resend** (envio de e-mails do formulário de contato)
-
----
-
-## Mecânicas interativas (o “diferencial” do portfólio)
-
-### 1) Background 3D (imersão)
-O `ThreeBackground` usa `@react-three/fiber` e `drei` para criar um fundo com presença visual sem comprometer a leitura. A ideia é **sinalizar domínio técnico** e elevar percepção de qualidade.
-
-### 2) Motion/entrada de projetos (clareza + impacto)
-Os cards de projetos (`ProjectCard`) usam `framer-motion` com `useInView` para animar entrada com suavidade, evitando poluição visual e chamando atenção para cada projeto.
-
-### 3) Scroll suave e animações (polimento)
-- **Lenis** deixa o scroll mais fluido.
-- **GSAP/ScrollTrigger** controla animações de texto e a faixa marquee.
-
-### 4) Página `Secret` (experiência + narrativa)
-Arquivo: `client/src/pages/Secret.tsx`
-
-- **Modo Mouse**: efeito “lanterna” via `radial-gradient` numa máscara fixa.
-- **Modo Voz**: comandos por **Web Speech API** (`SpeechRecognition` / `webkitSpeechRecognition`), com idioma baseado no i18n.
-- **Toggle no topo** com ícones `Mouse`/`Mic` (Lucide) para alternar modo sem refresh.
-
-Documentação completa:
-- `docs/secret.md`
-- `docs/documentacao-pagina-secret.html`
-
----
-
-## API (rotas)
-
-- **`GET /api/projects`**
-  - Retorna a lista de projetos cadastrados no banco.
-  - Suporta query params:
-    - `limit` (1–100)
-    - `offset` (0–10000)
-    - `sort`: `id` | `createdAt`
-    - `order`: `asc` | `desc`
-    - `category`: `technical` | `hobbies`
-
-- **`GET /api/projects/:id`**
-  - Retorna um projeto específico.
-
-- **`POST /api/contact`**
-  - Valida payload com Zod
-  - Salva a mensagem no banco
-  - Envia e-mail via Resend
-  - Anti-spam:
-    - **Honeypot** (`website`)
-    - **Turnstile** (quando configurado em produção)
-
----
-
-## Banco de dados (Drizzle)
-
-Schema em `shared/schema.ts`:
-
-- **`projects`**
-  - `title`, `description`, `category`, `tech[]`, `link`, `repo`, `imageUrl`
-- **`messages`**
-  - `name`, `email`, `message`, `createdAt`
-
----
-
-## Variáveis de ambiente (produção)
-
-### Obrigatórias
-- **`DATABASE_URL`**: string de conexão Postgres (com SSL quando necessário)
-
-### Contato (Resend)
-- **`RESEND_API_KEY`**
-- **`CONTACT_EMAIL`**
-- **`FROM_EMAIL`** (recomendado: remetente verificado no Resend)
-
-### Segurança / CORS
-- **`ALLOWED_ORIGIN`**: domínio(s) permitido(s) (separados por vírgula)
-
-### Opcional
-- **`PG_POOL_MAX`**: tamanho do pool de conexões (padrão: 5)
-- **`SEED_DATABASE=true`**: habilita seed em produção (use com cuidado)
-- **Turnstile (anti-spam)**
-  - **`VITE_TURNSTILE_SITE_KEY`**: site key (client)
-  - **`TURNSTILE_SECRET_KEY`**: secret key (server)
-
----
-
-## Rodando localmente
-
-### 1) Instalar dependências
-
-```bash
-npm install
-```
-
-### 2) Configurar `.env`
-Crie um arquivo `.env` na raiz com:
-
-```bash
-DATABASE_URL="postgres://..."
-RESEND_API_KEY="..."
-CONTACT_EMAIL="seuemail@exemplo.com"
-FROM_EMAIL="no-reply@seudominio.com"
-ALLOWED_ORIGIN="http://localhost:5173"
-VITE_TURNSTILE_SITE_KEY="0x..."
-TURNSTILE_SECRET_KEY="0x..."
-```
-
-### 3) Subir dev server
-
-```bash
-npm run dev
-```
-
-O backend e o frontend rodam juntos em desenvolvimento via `server/index.ts` e Vite middleware.
-
----
-
-## Migração / manutenção de dados
-
-### Aplicar mudanças de schema no banco (Drizzle)
-
-```bash
-npm run db:push
-```
-
-### Backfill de categorias (`projects.category`)
-Depois de adicionar a coluna `category`, rode uma vez:
-
-```bash
-npx tsx script/backfill-project-categories.ts
-```
-
----
-
-## Build & Deploy
-
-### Build local
-
-```bash
-npm run build
-```
-
-Gera:
-- frontend em `dist/public`
-- bundle do server em `dist/index.cjs` (para execução Node tradicional)
-
-### Deploy na Vercel
-- O projeto está preparado com `vercel.json` e `api/[...path].ts`.
-- Configure as env vars no Project da Vercel.
-- Faça o deploy.
-
----
-
-## Filosofia de implementação (por quê assim?)
-
-- **Separação clara** (`client/`, `server/`, `shared/`) para manutenção e evolução.
-- **Contratos tipados** (Zod/Drizzle) para reduzir bugs de integração.
-- **Interações com propósito**: efeitos visuais (GSAP/Three/Lenis) usados para fortalecer narrativa e percepção de qualidade, sem sacrificar legibilidade.
-- **API pequena e confiável**: endpoints mínimos, validação rigorosa e proteção contra abuso (rate limit).
-
----
-
-## Licença
-MIT
-
-
+The package declares MIT. Retain applicable licenses for dependencies, images and third-party marks. Screenshots show the owner's linked projects. YODA uses its [documented test room](https://github.com/VinihAugs/MyDiscord/blob/HEAD/docs/screenshots/room.png). Other captures show public interfaces. CineScope uses TMDB and is not endorsed or certified by TMDB. Review asset rights before redistribution.
