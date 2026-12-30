@@ -55,17 +55,32 @@ for (const width of [320, 390, 768, 1440])
       "/projects",
       "/about",
       "/contact",
+      "/lab",
+      "/lab/beyond-the-surface",
       "/secret",
       ...catalog.map((p) => "/projects/" + p.slug),
     ]) {
       await page.goto(path);
-      if (path === "/secret")
+      if (path === "/secret" || path === "/lab/beyond-the-surface")
         await page
           .getByRole("dialog")
           .getByRole("button", { name: "Mouse or touch" })
           .click();
       await expect(page.locator("h1")).toBeVisible();
       await expect(page.locator("h1")).not.toHaveText("404");
+      await page.evaluate(async () => {
+        await Promise.all(
+          Array.from(document.images, async (img) => {
+            img.loading = "eager";
+            await img.decode();
+            if (
+              img.naturalWidth !== Number(img.getAttribute("width")) ||
+              img.naturalHeight !== Number(img.getAttribute("height"))
+            )
+              throw Error(img.src);
+          }),
+        );
+      });
       const p = catalog.find((x) => path.endsWith("/" + x.slug));
       if (p) {
         await expect(page.locator(".cta")).toHaveAttribute("href", p.link);
@@ -74,35 +89,23 @@ for (const width of [320, 390, 768, 1440])
           p.repo,
         );
       }
-      if (path === "/secret")
+      if (path === "/secret" || path === "/lab/beyond-the-surface")
         await page.getByRole("button", { name: "Reveal" }).click();
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
         path,
       ).toBeLessThanOrEqual(width);
-      if (width === 1440 && (!p || p.id === 1)) {
+      if (width === 1440 || (width === 390 && path === "/")) {
         const result = await new AxeBuilder({ page }).analyze();
         expect(
           result.violations.map((x) => [x.id, x.nodes.map((n) => n.target)]),
           path,
         ).toEqual([]);
       }
-      if (
-        process.env.CAPTURE &&
-        [390, 1440].includes(width) &&
-        (!p || p.id === 1)
-      ) {
-        await page.evaluate(async () => {
-          await Promise.all(
-            Array.from(document.images, (img) => {
-              img.loading = "eager";
-              return img.decode();
-            }),
-          );
-        });
+      if (process.env.CAPTURE) {
         await page.screenshot({
           path:
-            "docs/" +
+            "docs/visual/" +
             (path.slice(1).replace("/", "-") || "home") +
             "-" +
             width +
@@ -126,6 +129,9 @@ test("mocked contact, expiry, failure and success", async ({ page }) => {
   await page.goto("http://127.0.0.1:4174/contact");
   const send = page.getByRole("button", { name: "Send" });
   await expect(send).toBeEnabled();
+  expect(
+    (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
+  ).toEqual([]);
   await page.evaluate("window.expire()");
   await expect(send).toBeDisabled();
   await page.getByText("Retry verification").click();
