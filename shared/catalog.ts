@@ -1,6 +1,10 @@
 import { z } from "zod";
 const line = z.string().min(1);
 const copy = z.tuple([line, line, line]);
+const dimensions = z.tuple([
+  z.number().int().positive(),
+  z.number().int().positive(),
+]);
 const project = z.object({
   id: z.number().int().positive(),
   slug: line.regex(/^[a-z0-9-]+$/),
@@ -8,6 +12,7 @@ const project = z.object({
   repo: line.url().startsWith("https://github.com/VinihAugs/"),
   link: line.url().startsWith("https://"),
   tech: z.array(line).nonempty(),
+  dimensions,
   imageUrl: line.regex(/^\/[a-z0-9-]+\.webp$/),
   summary: copy,
   problem: copy,
@@ -16,6 +21,12 @@ const project = z.object({
   security: copy,
   tests: copy,
   alt: copy,
+  category: copy,
+  color: line.regex(/^#[a-f0-9]{6}$/),
+  diagram: z.tuple([line, line, line]),
+  detail: z
+    .object({ dimensions, src: line.regex(/^\/[a-z0-9-]+\.webp$/), alt: copy })
+    .optional(),
 });
 export const catalog = z
   .array(project)
@@ -33,6 +44,7 @@ export const catalog = z
       link: "https://genesis-ecommerce.vercel.app",
       tech: ["Next.js", "React", "TypeScript", "RSC"],
       imageUrl: "/genesis-ecommerce.webp",
+      dimensions: [1440, 900],
       summary: [
         "Shop with a cart and simulated Pix checkout.",
         "Loja com carrinho e checkout Pix simulado.",
@@ -63,11 +75,23 @@ export const catalog = z
         "Preços em Node e fluxo QR no Playwright. Redis exige validação separada.",
         "Nodeで価格、PlaywrightでQRを検証。Redisは別途確認が必要です。",
       ],
+      color: "#22d3ee",
+      category: ["E-commerce", "Comércio eletrônico", "ECサイト"],
+      diagram: ["React", "Next.js RSC", "Pix (demo)"],
       alt: [
-        "Storefront and product navigation",
-        "Vitrine e navegação de produtos",
-        "ストアのトップと商品メニュー",
+        "Product search, filters and catalog",
+        "Busca, filtros e catálogo de produtos",
+        "商品検索、絞り込み、カタログ",
       ],
+      detail: {
+        src: "/cart.webp",
+        dimensions: [1440, 1024],
+        alt: [
+          "Shopping cart with simulated checkout",
+          "Carrinho com checkout simulado",
+          "決済をシミュレートするカート",
+        ],
+      },
     },
     {
       id: 2,
@@ -77,6 +101,7 @@ export const catalog = z
       link: "https://mymy-ruddy.vercel.app",
       tech: ["WebRTC", "Next.js", "PostgreSQL"],
       imageUrl: "/mymy-ruddy.webp",
+      dimensions: [1440, 900],
       summary: [
         "Temporary rooms for chat, voice and screen sharing.",
         "Salas temporárias de texto, voz e compartilhamento de tela.",
@@ -107,7 +132,18 @@ export const catalog = z
         "Mídia sintética e PGlite. TURN em produção não verificado.",
         "疑似メディアとPGliteで検証。本番のTURNは未確認です。",
       ],
-      alt: ["Room entry screen", "Entrada de salas", "ルームの参加画面"],
+      color: "#8b5cf6",
+      category: [
+        "Real-time communication",
+        "Comunicação em tempo real",
+        "リアルタイム通信",
+      ],
+      diagram: ["WebRTC", "Next.js", "PostgreSQL"],
+      alt: [
+        "Test room with two fictitious participants",
+        "Sala de teste com dois participantes fictícios",
+        "架空の参加者2名のテストルーム",
+      ],
     },
     {
       id: 3,
@@ -117,6 +153,7 @@ export const catalog = z
       link: "https://entrevista-2-0.vercel.app",
       tech: ["React", "Vite", "TypeScript", "Zod"],
       imageUrl: "/entrevista-2-0.webp",
+      dimensions: [1366, 950],
       summary: [
         "Interview practice with a local demo or your own AI key.",
         "Treino de entrevistas com demo local ou chave própria de IA.",
@@ -147,10 +184,13 @@ export const catalog = z
         "Demo e respostas simuladas. Provedores reais não verificados.",
         "デモと模擬応答で検証。実際のAPIは未確認です。",
       ],
+      color: "#3b82f6",
+      category: ["AI & education", "IA e educação", "AIと教育"],
+      diagram: ["React", "Node.js", "Gemini / OpenAI"],
       alt: [
-        "Demo and provider selector",
-        "Escolha de demo e provedor",
-        "デモとプロバイダーの選択",
+        "Practice interview with demo answers",
+        "Entrevista de treino com respostas de demonstração",
+        "デモ回答を使った面接練習",
       ],
     },
     {
@@ -161,6 +201,7 @@ export const catalog = z
       link: "https://arcane-registry.vercel.app",
       tech: ["React", "Express", "MongoDB", "JWT", "OAuth"],
       imageUrl: "/arcane-registry.webp",
+      dimensions: [1366, 860],
       summary: [
         "RPG character sheets in Portuguese, English and Japanese.",
         "Fichas de RPG em português, inglês e japonês.",
@@ -191,10 +232,13 @@ export const catalog = z
         "Distribuição de chaves Google simulada. Consentimento real não verificado.",
         "Google鍵配信を模擬。本番の同意画面は未確認です。",
       ],
+      color: "#c084fc",
+      category: ["RPG tools", "Ferramentas de RPG", "RPGツール"],
+      diagram: ["React", "Express", "MongoDB"],
       alt: [
-        "Character sheet features under a moonlit sky",
-        "Recursos das fichas sob a lua",
-        "月夜を背景にしたシート機能の紹介",
+        "Sample character sheet for Lyra",
+        "Ficha da personagem fictícia Lyra",
+        "架空のキャラクター「Lyra」のシート",
       ],
     },
     {
@@ -205,6 +249,7 @@ export const catalog = z
       link: "https://cinescope-rust-one.vercel.app",
       tech: ["Vue", "Pinia", "TypeScript", "TMDB"],
       imageUrl: "/cinescope-rust-one.webp",
+      dimensions: [1360, 900],
       summary: [
         "Find films and series in Portuguese, English and Japanese.",
         "Busca de filmes e séries em português, inglês e japonês.",
@@ -235,10 +280,22 @@ export const catalog = z
         "Testes de navegador usam dados simulados. Catálogo real não verificado.",
         "ブラウザテストは固定データを使用。実際のカタログは未確認です。",
       ],
+      color: "#ef4444",
+      category: ["Film discovery", "Descoberta de filmes", "映画検索"],
+      diagram: ["Vue + Pinia", "Node.js", "TMDB"],
       alt: [
-        "Watchlist navigation",
-        "Navegação da lista para assistir",
-        "ウォッチリストのナビゲーション",
+        "Catalog with test titles",
+        "Catálogo com títulos de teste",
+        "テスト作品のカタログ",
       ],
+      detail: {
+        src: "/film.webp",
+        dimensions: [1360, 900],
+        alt: [
+          "Film details with test data",
+          "Detalhes do filme com dados de teste",
+          "テストデータを使った映画の詳細",
+        ],
+      },
     },
   ]);
