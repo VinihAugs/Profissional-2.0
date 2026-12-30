@@ -1,41 +1,51 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, Route, Switch, useLocation } from "wouter";
+import { Menu, X, ArrowUpRight } from "lucide-react";
 import { LanguageProvider, useLanguage } from "./contexts/LanguageContext";
 import Home from "./pages/Home";
 import Missing from "./pages/not-found";
 import { catalog } from "@shared/catalog";
+import { Social } from "./components/Work";
+import { surfacePath } from "./components/LabPreview";
+
 const Projects = lazy(() => import("./pages/Projects"));
 const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
+const Lab = lazy(() => import("./pages/Lab"));
 const Secret = lazy(() => import("./pages/Secret"));
 function Layout() {
   const [location] = useLocation();
   const path = location.replace(/\/$/, "") || "/";
-  const previousPath = useRef(path);
-  const { t, i, set } = useLanguage();
+  const current = path.toLowerCase();
+  const previous = useRef(path);
+  const { i, t, set } = useLanguage();
+  const [open, toggle] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   const links = [
+    ["/", t("Home", "Início", "ホーム")],
     ["/projects", t("Projects", "Projetos", "プロジェクト")],
     ["/about", t("About", "Sobre", "自己紹介")],
+    ["/lab", t("Creative Lab", "Laboratório", "クリエイティブラボ")],
     ["/contact", t("Contact", "Contato", "お問い合わせ")],
   ];
   const item = catalog.find(
     (p) =>
       path.replace(/^\/projects\//i, "/projects/") === "/projects/" + p.slug,
   );
+  const surface = current === surfacePath || current === "/secret";
+  const active = surface ? "/lab" : item ? "/projects" : current;
   const title =
-    path === "/"
+    current === "/"
       ? "Frontend Software Engineer"
-      : path.toLowerCase() === "/secret"
-        ? t("Flashlight", "Lanterna", "ライト")
-        : (item?.title ??
-          links.find(([url]) => url === path.toLowerCase())?.[1] ??
-          "404");
+      : surface
+        ? "Beyond the Surface"
+        : (item?.title ?? links.find(([url]) => url === current)?.[1] ?? "404");
   const description =
     item?.summary[i] ??
     t(
-      "Web engineering with React and TypeScript",
-      "Desenvolvimento web com React e TypeScript",
-      "ReactとTypeScriptによるウェブ開発",
+      "Vinicius Augusto · Web and mobile development",
+      "Vinicius Augusto · Desenvolvimento web e mobile",
+      "Vinicius Augusto · ウェブ・モバイル開発",
     );
   useEffect(() => {
     document.title = title + " | VINICIUS.DEV";
@@ -44,31 +54,33 @@ function Layout() {
       ?.setAttribute("content", title + " — " + description);
   }, [title, description]);
   useEffect(() => {
-    if (previousPath.current === path) return;
-    previousPath.current = path;
+    toggle(false);
+    if (previous.current === path) return;
+    previous.current = path;
     window.scrollTo(0, 0);
     document.getElementById("main")?.focus({ preventScroll: true });
   }, [path]);
   return (
     <>
-      <a className="skip" href="#main">
+      <a href="#main" className="skip">
         {t("Skip to content", "Pular para o conteúdo", "本文へ")}
       </a>
-      <header>
-        <Link className="brand" href="/">
+      <header
+        className="mast"
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && open) {
+            toggle(false);
+            trigger.current?.focus();
+          }
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) toggle(false);
+        }}
+      >
+        <Link className="brand" href="/" onClick={() => toggle(false)}>
+          <i aria-hidden />
           VINICIUS<span>.DEV</span>
         </Link>
-        <nav aria-label={t("Main", "Principal", "メイン")}>
-          {links.map(([href, label]) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={path.toLowerCase() === href ? "page" : undefined}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
         <select
           aria-label={t("Language", "Idioma", "言語")}
           value={i}
@@ -78,6 +90,39 @@ function Layout() {
           <option value="1">PT-BR</option>
           <option value="2">日本語</option>
         </select>
+        <button
+          ref={trigger}
+          className="toggle"
+          aria-expanded={open}
+          aria-controls="primary"
+          aria-label={t("Menu", "Menu", "メニュー")}
+          onClick={() => toggle(!open)}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
+        <nav
+          id="primary"
+          aria-label={t("Main", "Principal", "メイン")}
+          data-open={open}
+        >
+          {links.map(([href, label]) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => toggle(false)}
+              aria-current={
+                active === href
+                  ? current === href
+                    ? "page"
+                    : "location"
+                  : undefined
+              }
+            >
+              {label}
+              {href === "/contact" && <ArrowUpRight size={17} aria-hidden />}
+            </Link>
+          ))}
+        </nav>
       </header>
       <main id="main" tabIndex={-1}>
         <Suspense
@@ -95,14 +140,16 @@ function Layout() {
             </Route>
             <Route path="/about" component={About} />
             <Route path="/contact" component={Contact} />
+            <Route path="/lab" component={Lab} />
+            <Route path={surfacePath} component={Secret} />
             <Route path="/secret" component={Secret} />
             <Route component={Missing} />
           </Switch>
         </Suspense>
       </main>
-      <footer>
-        © Vinicius Augusto
-        <Link href="/secret">✳ {t("Flashlight", "Lanterna", "ライト")}</Link>
+      <footer className="foot">
+        <b>© Vinicius Augusto</b>
+        <Social />
       </footer>
     </>
   );

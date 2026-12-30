@@ -1,0 +1,36 @@
+.expanded .experiment {
+  display: block;
+  padding: 0 0 var(--gap);
+  overflow: hidden;
+}
+.expanded .experiment > div:last-child {
+  padding-inline: var(--gap);
+}
+.expanded :is(.beam, .folio) {
+  height: clamp(150px, 20vw, 270px);
+  margin-bottom: var(--gap);
+  border-bottom: 1px solid var(--line);
+}
+.beam {
+  background:
+    radial-gradient(
+      circle at 58% 56%,
+      #f9ffba 0,
+      #efff26b0 3%,
+      transparent 29%
+    ),
+    repeating-linear-gradient(120deg, transparent 0 8px, #dce05536 9px 10px),
+    #111208;
+}
+.folio {
+  background:
+    repeating-radial-gradient(
+      ellipse at 95% 120%,
+      transparent 0 10px,
+      #aaa7dc85 11px 12px
+    ),
+    linear-gradient(150deg, #0c0c12, #38364c);
+}
+.expanded .experiment h3 {
+  font-size: clamp(1.55rem, 3vw, 2.45rem);
+}
