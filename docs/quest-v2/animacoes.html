@@ -1,0 +1,22 @@
+<!doctype html><html lang="pt-BR"><meta charset="UTF-8"><title>Inspeção · The Hiring Quest</title>
+<style>body{background:#11182a;color:#ffe5ba;font:16px system-ui;margin:4vw}main{display:flex;flex-wrap:wrap;gap:12px}section{background:#293249;padding:12px;border-radius:14px}div{background-color:#a9bac8;width:128px;height:128px;border-bottom:1px solid #ffbe75;zoom:1.5}button{padding:12px;margin-bottom:14px}</style>
+<h1>The Hiring Quest</h1><p>Quadros originais na primeira linha de cada par, recortes revisados na segunda. A corrida inclui a pose 1 apenas nesta inspeção.</p>
+<button id="pause">Pausar ou retomar</button> <button id="step">Avançar um quadro</button>
+<main></main><script>
+let stopped=matchMedia('(prefers-reduced-motion: reduce)').matches
+const advance=[]
+for(const [i,[name,count,fps]] of Object.entries([['idle',6,5],['walk',8,8],['run',8,10],['jump',6,5],['interact',4,5],['victory',5,5]])){
+const section=document.createElement('section');document.querySelector('main').append(section)
+section.innerHTML='<b></b><div></div><div></div>'
+let j=-1
+function frame(){
+ j=(j+1)%count
+ section.firstChild.textContent=name+' · '+(j+1)+' / '+count
+ section.querySelectorAll('div').forEach((cell,row)=>cell.style.backgroundImage='url(comparacao.png)')
+ section.querySelectorAll('div').forEach((cell,row)=>cell.style.backgroundPosition=(-128*j)+'px '+(-128*(2*i+row))+'px')
+}
+advance.push(frame);frame();setInterval(()=>{if(!stopped)frame()},1000/fps)
+}
+document.getElementById('pause').onclick=()=>stopped=!stopped
+document.getElementById('step').onclick=()=>{stopped=true;advance.forEach(fn=>fn())}
+</script></html>
