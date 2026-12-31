@@ -1,0 +1,106 @@
+.quest {
+  max-width: 912px;
+  margin: 3vh auto;
+  padding: 0 12px 48px;
+}
+.quest h1 {
+  font-size: clamp(28px, 5vw, 54px);
+  margin: 12px 0;
+  letter-spacing: -0.045em;
+}
+.quest button,
+.quest a {
+  display: inline-block;
+  font: inherit;
+  padding: 10px;
+  margin: 4px 0;
+  border-radius: 12px;
+}
+.quest button {
+  background: #ffce86;
+  color: #181428;
+  border: none;
+  cursor: pointer;
+  min-height: 44px;
+}
+.quest button:active {
+  background: #86ead9;
+}
+.quest p {
+  line-height: 1.55;
+}
+.quest .cover,
+.quest .screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #162136;
+}
+.quest .cover {
+  height: clamp(155px, 32vh, 340px);
+  background: url("/game/hiring-quest/scenes/home.webp") center/cover;
+}
+.quest .cover img {
+  position: absolute;
+  bottom: 4%;
+  left: 12%;
+  width: 768px;
+  max-width: none;
+  clip-path: inset(0 640px 0 0);
+}
+.quest canvas {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+  max-height: 52svh;
+  height: auto;
+  object-fit: contain;
+}
+.quest .screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      #10162b44,
+      transparent 12%,
+      transparent 88%,
+      #10162b44
+    ),
+    radial-gradient(ellipse at bottom, #ffc27520, transparent 44%);
+}
+.quest strong {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #10192bbb;
+  color: white;
+}
+.quest .pad,
+.quest .inventory {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  margin: 6px 0;
+  flex-wrap: wrap;
+}
+.quest .pad button {
+  touch-action: none;
+  user-select: none;
+  flex: 1;
+  padding: 6px;
+  font-size: 15px;
+}
+.quest .inventory img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.quest :focus-visible {
+  outline: 3px solid #e89748;
+  outline-offset: 2px;
+}

@@ -1,0 +1,38 @@
+{
+  "idle": {
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "frames": 6,
+    "fps": 5
+  },
+  "walk": {
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "frames": 8,
+    "fps": 8
+  },
+  "run": {
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "frames": 8,
+    "fps": 10
+  },
+  "jump": {
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "frames": 6,
+    "fps": 5
+  },
+  "interact": {
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "frames": 4,
+    "fps": 5
+  },
+  "victory": {
+    "frameWidth": 128,
+    "frameHeight": 128,
+    "frames": 5,
+    "fps": 5
+  }
+}

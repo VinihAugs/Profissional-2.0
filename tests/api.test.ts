@@ -3,6 +3,21 @@ import assert from "node:assert/strict";
 import { createApp } from "../server/create-app";
 import { verify } from "../server/turnstile";
 import { contact } from "../shared/routes";
+import { initial, collect, leave, items } from "../client/src/quest/state";
+test("quest locks exits and collects each item once in order", () => {
+  let s = initial();
+  assert.equal(collect(s, "contract"), s);
+  for (const item of items) {
+    assert.equal(leave(s), s);
+    const next = collect(s, item);
+    assert.equal(next.count, s.count + 1);
+    assert.equal(collect(next, item), next);
+    s = leave(next);
+  }
+  assert.equal(s.done, true);
+  assert.equal(leave(s), s);
+  assert.deepEqual(initial(), { stage: 0, count: 0, done: false });
+});
 const payload = {
   name: "Test",
   email: "test@example.org",

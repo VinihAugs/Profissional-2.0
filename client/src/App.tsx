@@ -6,13 +6,14 @@ import Home from "./pages/Home";
 import Missing from "./pages/not-found";
 import { catalog } from "@shared/catalog";
 import { Social } from "./components/Work";
-import { surfacePath } from "./components/LabPreview";
+import { surfacePath, questPath } from "./components/LabPreview";
 
 const Projects = lazy(() => import("./pages/Projects"));
 const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Lab = lazy(() => import("./pages/Lab"));
 const Secret = lazy(() => import("./pages/Secret"));
+const Quest = lazy(() => import("./quest/Quest"));
 function Layout() {
   const [location] = useLocation();
   const path = location.replace(/\/$/, "") || "/";
@@ -33,20 +34,27 @@ function Layout() {
       path.replace(/^\/projects\//i, "/projects/") === "/projects/" + p.slug,
   );
   const surface = current === surfacePath || current === "/secret";
-  const active = surface ? "/lab" : item ? "/projects" : current;
-  const title =
-    current === "/"
+  const quest = current === questPath;
+  const active = quest || surface ? "/lab" : item ? "/projects" : current;
+  const title = quest
+    ? "The Hiring Quest"
+    : current === "/"
       ? "Frontend Software Engineer"
       : surface
         ? "Beyond the Surface"
         : (item?.title ?? links.find(([url]) => url === current)?.[1] ?? "404");
-  const description =
-    item?.summary[i] ??
-    t(
-      "Vinicius Augusto · Web and mobile development",
-      "Vinicius Augusto · Desenvolvimento web e mobile",
-      "Vinicius Augusto · ウェブ・モバイル開発",
-    );
+  const description = quest
+    ? t(
+        "Collect four items in a platform game.",
+        "Colete quatro itens em um jogo de plataforma.",
+        "4つのアイテムを集めるアクションゲーム。",
+      )
+    : (item?.summary[i] ??
+      t(
+        "Vinicius Augusto · Web and mobile development",
+        "Vinicius Augusto · Desenvolvimento web e mobile",
+        "Vinicius Augusto · ウェブ・モバイル開発",
+      ));
   useEffect(() => {
     document.title = title + " | VINICIUS.DEV";
     document
@@ -141,6 +149,7 @@ function Layout() {
             <Route path="/about" component={About} />
             <Route path="/contact" component={Contact} />
             <Route path="/lab" component={Lab} />
+            <Route path={questPath} component={Quest} />
             <Route path={surfacePath} component={Secret} />
             <Route path="/secret" component={Secret} />
             <Route component={Missing} />

@@ -10,9 +10,11 @@ test("lab and flashlight load only on navigation", async ({ page }) => {
   await expect(page.locator("h1")).toHaveText("Creative Lab");
   expect(modules.some((x) => /\/Lab-/.test(x))).toBe(true);
   expect(modules.some((x) => /\/Secret-/.test(x))).toBe(false);
-  await expect(page.getByText("In development")).toBeVisible();
   await expect(
-    page.locator(".experiment").last().locator("button,a"),
+    page.getByRole("link", { name: /The Hiring Quest/ }),
+  ).toBeVisible();
+  await expect(
+    page.locator(".experiment").last().locator("button"),
   ).toHaveCount(0);
   await page.getByRole("link", { name: /Beyond the Surface/ }).click();
   await expect(page.getByRole("dialog")).toBeVisible();

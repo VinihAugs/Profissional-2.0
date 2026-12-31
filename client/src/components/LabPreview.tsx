@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { useLanguage } from "../contexts/LanguageContext";
+export const questPath = "/lab/the-hiring-quest";
 export const surfacePath = "/lab/beyond-the-surface";
 export function LabPreview({ details }: { details?: [string, string] }) {
   const { t } = useLanguage();
@@ -27,10 +28,10 @@ export function LabPreview({ details }: { details?: [string, string] }) {
       <div className="experiment">
         <div className="folio" aria-hidden />
         <div>
-          <div className="eyebrow">
-            {t("In development", "Em desenvolvimento", "開発中")}
-          </div>
-          <h3>The Hiring Quest</h3>
+          <div className="eyebrow">{t("Play", "Jogar", "プレイ")}</div>
+          <h3>
+            <Link href={questPath}>The Hiring Quest ↗</Link>
+          </h3>
           <p>
             {t(
               "A narrative 2D game about the journey to a job offer.",
