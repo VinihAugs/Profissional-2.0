@@ -1,33 +1,67 @@
-# The Hiring Quest
+# The Hiring Quest · revisão narrativa
 
-Acesse /lab/the-hiring-quest pelo Creative Lab ou abra a rota diretamente. A página inicial e a introdução do jogo não precisam do Phaser. O botão de início importa o motor e carrega os recursos locais. Não há áudio, persistência da partida ou chamadas à API do portfólio.
+Abra `/lab/the-hiring-quest` pelo Creative Lab. A/D ou setas movem, Shift acelera, Espaço salta e Esc pausa. Solte e pressione novamente para cada salto. Na tela sensível ao toque, mantenha a direção enquanto toca em pular. A coleta é automática ao aterrissar junto ao objeto. Use o botão do diálogo para revelar o texto completo ou avançar e Pular para dispensá-lo.
 
-## Homologação
+## Percurso e evidências
 
-Use A/D ou as setas, Espaço para saltar, Shift para correr e Esc para pausar. No celular, segure a direção e toque em pular. Mantenha o salto pressionado para repetir. A coleta é automática. Caminhe até a seta após pegar o item. O trajeto contínuo das quatro fases leva aproximadamente dois minutos correndo, antes de eventuais quedas e pausas.
+| Capítulo | Largura | Desafio | Diálogo | Conclusão |
+|---|---:|---|---|---|
+| [The Beginning](quest-v2/home.png) | 2.100 | Saltar o riacho, alcançar a caneta e passar pelas bandeiras | [The First Step](quest-v2/story0.png) | [1/4](quest-v2/complete0.png) |
+| [Knowledge](quest-v2/library.png) | 2.370 | Escalar três degraus até o caderno | [Never Stop Learning](quest-v2/story1.png) | [2/4](quest-v2/complete1.png) |
+| [The Developer](quest-v2/city.png) | 2.690 | Usar a passarela móvel para chegar ao laptop | [Beyond the Code](quest-v2/story2.png) | [3/4](quest-v2/complete2.png) |
+| [The Opportunity](quest-v2/office.png) | 2.160 | Entrar no escritório e chegar ao contrato na sala de entrevistas | [The Next Chapter](quest-v2/story3.png) | [4/4](quest-v2/complete3.png) |
 
-Confira a caneta na casa, o caderno na universidade, o laptop na cidade japonesa e o contrato no distrito tecnológico. Confira também o retorno ao chão após um vão, a saída bloqueada antes da coleta, o reinício e os links finais. O contato está disponível desde a introdução.
+[Menu](quest-v2/menu.png) · [Queda](quest-v2/fall.png) · [Transição](quest-v2/transition.png) · [Vitória](quest-v2/victory.png) · [Horizontal](quest-v2/landscape.png) · [320](quest-v2/quest320.png) · [390](quest-v2/quest390.png) · [768](quest-v2/quest768.png) · [1440](quest-v2/quest1440.png)
 
-## Arte e desempenho
+## Auditoria de arte
 
-Os 15 arquivos públicos somam 290.826 bytes. As referências ficaram fora do site. As seis folhas têm canal alfa e 37 células de 128 × 128 no total. O ponto de apoio é a linha 122. A colisão considera os pés e nove pixels para cada lado. As imagens de fundo são composições únicas com deslocamento limitado, desabilitado com redução de movimento. O chão e as plataformas são desenhados em código.
+[Comparação visual das seis folhas](quest-v2/comparacao.png) · [Medições por quadro](quest-v2/quadros.md) · [Prévia animada local](quest-v2/animacoes.html)
 
-A resolução original é pequena. Há suavização nos fundos, diferenças de escala e recortes irregulares nas pernas e nas poses de interação. O salto repete o terceiro quadro no lugar do quarto, cortado na cabeça. A vitória usa os cinco quadros do manifesto. A aprovação visual permanece pendente.
+Abra animacoes.html localmente junto a comparacao.png. A primeira linha de cada par mostra o checkpoint 817cc9b e a segunda a revisão. Há pausa e avanço quadro a quadro. A prévia percorre todos os quadros, inclusive o primeiro da corrida, excluído no jogo.
 
-Comparação local com 4e0c15b em kB, com gzip entre parênteses.
+As 37 células têm 128 × 128 px, RGBA e base na linha 121 contando do zero. A tabela numera as poses a partir de 1 e mede o retângulo e o total de pixels com alfa acima de 30. A comparação de bytes por folha não encontrou quadros idênticos. Poses semelhantes ainda são visíveis.
 
-| JavaScript | Antes | Depois |
-| --- | --- | --- |
-| Entrada | 262,57 (84,63) | 262,99 (84,79) |
-| Secret | 9,52 (4,77) | 9,52 (4,77) |
-| Quest | — | 6,40 (3,18) |
-| Motor sob demanda | — | 1.211,25 (333,94) |
+A máscara antiga excluía cores escuras da roupa. A nova extração usou a folha de recursos fornecida, recortes individuais e seleção da silhueta conectada. A cabeça dos saltos 3 e 4 e as áreas de tecido da caminhada e corrida foram recuperadas nos limites da fonte. A escala da vitória é 87% para compensar a altura de 84–85 px frente aos 73–74 px em repouso. O retrato vem da ficha de personagem. Os quatro itens perderam margens transparentes assimétricas. As folhas conceituais completas continuam fora do site.
 
-O Vite avisa sobre o tamanho do motor. O primeiro início depende da transferência desse arquivo. Em conexão lenta, aguarde o carregamento.
+### Problemas artísticos restantes e substituições
 
-## Verificação local
+| Recurso | Quadros | Evidência e necessidade |
+|---|---|---|
+| run.png | 1 | Apenas uma perna distinguível na referência. Excluído da reprodução. Substituir por pose com as duas pernas legíveis. |
+| run.png | 2–5 e 6–8 | Grupos de passadas semelhantes, com pouco contraste na perna recuada. Para um ciclo contínuo, redesenhar o conjunto 1–8 com apoios alternados. |
+| walk.png | 1–8 | O original repete o mesmo lado do passo em boa parte do ciclo. Melhorar alternância de pés e braços. |
+| jump.png | 2–4 | Sobreposição de pernas e variação de altura na subida. Revisar poses no ar em conjunto. |
+| interact.png | 4 | Brilho incorporado à mão. Fornecer a pose limpa com o brilho separado para ajustar o efeito. |
+| idle.png e victory.png | 1–6 e 1–5 | Variação sutil no repouso e mudança de proporções na comemoração. Sem perda corporal que exija substituição imediata. |
+| death.png | ausente | Para substituir o efeito temporário, fornecer uma sequência de queda, por exemplo seis poses sem repetição. Até lá, opacidade e partículas sinalizam a recuperação ilimitada. |
 
-Em Node 22, execute `npm run ci`, `npm audit` e `git diff --check`. O Playwright gera capturas das quatro coletas e das larguras 320, 390, 768 e 1440 em test-results. No Windows desta validação, CHROME_PATH aponta para o Chrome instalado. A inspeção adicional de movimento usou emulação de toque com três pontos e cancelamento. Não foram usados aparelhos físicos, Safari ou Firefox.
+Entregar folhas horizontais PNG RGBA sem fundo, células 128 × 128, voltadas para a direita, referência horizontal x=64, pés em y=121 nos apoios, proporção compatível com repouso e sem resíduos das poses vizinhas. Manter cabelo castanho acobreado, barba, óculos, mochila, físico e roupas. Atualizar o manifesto e reativar o primeiro quadro da corrida somente após revisão. Para alta resolução, fornecer fontes maiores antes da montagem.
+
+Os quatro fundos compostos medem apenas 220 ou 221 × 132 px. A ampliação suaviza a ilustração. As estantes, passarelas e o escritório usam formas do Phaser. Não há pinturas inéditas de interiores nem camadas originais de parallax. Para evoluir, fornecer fundos de pelo menos 1480 × 792, planos transparentes com o mesmo enquadramento e, opcionalmente, a biblioteca e a sala em arte própria. A configuração aceita texturas adicionais previamente carregadas e fator de rolagem por plano.
+
+## Implementação
+
+Em client/src/quest, levels.ts define os quatro mapas, world.ts desenha a geometria e engine.ts coordena movimento e animações. A bandeira salva a última posição válida e o inventário sobrevive à queda. session.ts descreve os estados. Dialogue.tsx e story.ts separam a apresentação da física e preservam os textos originais em português. A preferência de movimento reduzido elimina a digitação, o deslocamento decorativo e as partículas. A passarela conserva o movimento necessário à travessia.
+
+O componente React remove listeners e destrói a instância ao sair. O diálogo encerra seu temporizador ao desmontar. O modo ampliado ocupa a janela se a API de tela cheia for recusada. Não foram adicionadas dependências, serviços externos, persistência ou áudio.
+
+## Validação
+
+Execute `npm run ci`, `npm audit` e `git diff --check`. O Playwright grava as evidências em test-results. A jornada usa eventos reais de teclado com saltos individuais por posição. Verifica queda após coleta, ponto de retorno, inventário, plataforma móvel, diálogos, estado final e links. Há cobertura móvel com toque, idiomas, larguras variadas, erro de imagem e tela cheia com fallback. A simulação usa Chromium. Safari, Firefox, aparelhos físicos e leitores de tela continuam pendentes de validação manual.
+
+| JavaScript em kB (gzip) | 817cc9b | Revisão |
+|---|---:|---:|
+| Entrada | 262,99 (84,79) | 262,99 (84,79) |
+| Quest | 6,40 (3,18) | 14,18 (6,74) |
+| Motor sob demanda | 1.211,25 (333,94) | 1.213,86 (335,15) |
+
+O Vite avisa sobre o tamanho do arquivo do motor. O Phaser continua fora da entrada e só é solicitado ao iniciar. A aprovação visual permanece pendente de homologação manual.
 
 
-Na execução local, npm run ci passou com cinco testes unitários e 17 testes Playwright. O percurso de teclado com pausa, saída, reentrada, quatro coletas, verificação dos links finais e nova partida levou 2,1 minutos. O teste móvel validou a recuperação após falha de download. O npm audit indicou zero vulnerabilidades. As [capturas de homologação](quest/) incluem as quatro fases, os quatro tamanhos e um salto com multitoque.
+### Partida em português
+
+O percurso automatizado com caminhada, uma queda, animações e espera pela digitação integral levou 121,34 segundos. O percurso acelerado com Shift e avanço imediato dos diálogos levou cerca de 78 segundos. O tempo depende da leitura e das tentativas.
+
+[Galeria](quest-v2/galeria.png) · [Caneta](quest-v2/pt-story0.png) · [Caderno](quest-v2/pt-story1.png) · [Notebook](quest-v2/pt-story2.png) · [Contrato](quest-v2/pt-story3.png) · [Queda com partículas](quest-v2/pt-fall.png) · [Vitória](quest-v2/pt-end.png)
+
+Na validação local desta revisão, npm run ci passou com cinco testes unitários e 18 testes Playwright. O npm audit indicou zero vulnerabilidades e a verificação de espaços do Git passou.
