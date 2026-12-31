@@ -1,106 +1,329 @@
 .quest {
-  max-width: 912px;
-  margin: 3vh auto;
-  padding: 0 12px 48px;
-}
-.quest h1 {
-  font-size: clamp(28px, 5vw, 54px);
-  margin: 12px 0;
-  letter-spacing: -0.045em;
+  --gold: #ffda83;
+  max-width: 960px;
+  margin: 24px auto 60px;
+  padding: 12px;
+  color: #fff9ec;
+  background: #101423;
+  border-radius: 24px;
+  isolation: isolate;
 }
 .quest button,
 .quest a {
-  display: inline-block;
-  font: inherit;
-  padding: 10px;
-  margin: 4px 0;
-  border-radius: 12px;
-}
-.quest button {
-  background: #ffce86;
-  color: #181428;
-  border: none;
-  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
+  padding: 9px 14px;
+  border: 1px solid #ffffff32;
+  border-radius: 13px;
+  background: #232b42;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
-.quest button:active {
-  background: #86ead9;
+.quest button:disabled {
+  opacity: 0.5;
 }
-.quest p {
+.quest button:active,
+.quest button:hover,
+.quest a:hover {
+  background: #384566;
+}
+.quest :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+.quest .world {
+  outline: none;
+}
+.quest .prologue,
+.quest .ending {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 18px;
+  min-height: clamp(440px, 62svh, 640px);
+  padding: clamp(18px, 5vw, 66px);
+  border-radius: 18px;
+  background:
+    linear-gradient(90deg, #0c1428fa, #10192acd 44%, #15193323),
+    url("/game/hiring-quest/scenes/japan.webp") center/cover;
+}
+.quest .ending {
+  background:
+    linear-gradient(115deg, #0d1426fa, #251639bd),
+    url("/game/hiring-quest/scenes/technology.webp") center/cover;
+}
+.quest .prologue h1,
+.quest .ending h2 {
+  margin: 0;
+  font-size: clamp(40px, 6vw, 82px);
+  font-weight: 900;
+  line-height: 0.99;
+  letter-spacing: -0.05em;
+  max-width: 11ch;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.quest .ending h2 {
+  max-width: 19ch;
+  font-size: clamp(28px, 4vw, 56px);
+}
+.quest .prologue p,
+.quest .ending p {
+  max-width: 41ch;
   line-height: 1.55;
+  margin: 0;
+  text-shadow: 0 2px 5px #000;
 }
-.quest .cover,
+.quest .prologue p:last-child {
+  font-size: 14px;
+}
+.quest .prologue button,
+.quest .story button:first-of-type,
+.quest .ending button,
+.quest .pad button:last-child {
+  color: #231e2c;
+  background: var(--gold);
+}
+.quest small {
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.quest .inventory,
+.quest .toolbar,
+.quest .pad {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.quest .inventory {
+  margin: 2px 6px 12px;
+}
+.quest .inventory b {
+  display: block;
+  font-size: clamp(14px, 2vw, 19px);
+  margin-top: 4px;
+}
+.quest .inventory span {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.quest .inventory img {
+  width: clamp(32px, 5vw, 46px);
+  aspect-ratio: 1;
+  background: #0005;
+  border-radius: 10px;
+  filter: grayscale(1);
+  opacity: 0.6;
+  border: 1px solid #ffffff44;
+}
+.quest .inventory .owned {
+  filter: none;
+  opacity: 1;
+  border-color: var(--gold);
+  background: #ffda8322;
+}
 .quest .screen {
   position: relative;
   overflow: hidden;
-  border-radius: 18px;
-  background: #162136;
-}
-.quest .cover {
-  height: clamp(155px, 32vh, 340px);
-  background: url("/game/hiring-quest/scenes/home.webp") center/cover;
-}
-.quest .cover img {
-  position: absolute;
-  bottom: 4%;
-  left: 12%;
-  width: 768px;
-  max-width: none;
-  clip-path: inset(0 640px 0 0);
+  border-radius: 15px;
+  background: #15192e;
 }
 .quest canvas {
   display: block;
   margin: auto;
-  max-width: 100%;
-  max-height: 52svh;
+  width: 100%;
   height: auto;
+  max-height: 60svh;
   object-fit: contain;
 }
-.quest .screen::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(
-      90deg,
-      #10162b44,
-      transparent 12%,
-      transparent 88%,
-      #10162b44
-    ),
-    radial-gradient(ellipse at bottom, #ffc27520, transparent 44%);
-}
-.quest strong {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: #10192bbb;
-  color: white;
-}
-.quest .pad,
-.quest .inventory {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px;
-  margin: 6px 0;
-  flex-wrap: wrap;
-}
-.quest .pad button {
+.quest .pad {
+  margin: 10px 0;
   touch-action: none;
   user-select: none;
+}
+.quest .pad button {
   flex: 1;
   padding: 6px;
-  font-size: 15px;
+  touch-action: none;
+  min-height: 49px;
 }
-.quest .inventory img {
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
+.quest .toolbar {
+  justify-content: center;
+  font-size: 14px;
 }
-.quest :focus-visible {
-  outline: 3px solid #e89748;
-  outline-offset: 2px;
+.quest .toolbar > * {
+  border: 0;
+  background: transparent;
+  padding: 5px 9px;
+}
+.quest .token {
+  width: 78px;
+}
+.quest .story,
+.quest .curtain {
+  position: absolute;
+  inset: auto 3% 4%;
+  border: 1px solid #ffeeb977;
+  background: #101527f5;
+  border-radius: 16px;
+  display: flex;
+  align-items: flex-start;
+  padding: 18px;
+  gap: 16px;
+  box-shadow: 0 12px 42px #0006;
+  max-height: 95%;
+  overflow: auto;
+}
+.quest .story > img {
+  width: 15%;
+  max-width: 103px;
+  border-radius: 12px;
+}
+.quest .story h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 21px;
+  margin: 0;
+  color: var(--gold);
+}
+.quest .story h3 img {
+  width: 38px;
+}
+.quest .story p {
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 6px 0 14px;
+}
+.quest .curtain {
+  inset: 5% auto auto 50%;
+  transform: translateX(-50%);
+  align-items: center;
+  width: max-content;
+  max-width: 95%;
+  font-weight: bold;
+}
+.quest[data-mode="Transition"] .curtain {
+  inset: 0;
+  transform: none;
+  justify-content: center;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  font-size: 1.4rem;
+}
+.quest.wide,
+.quest:fullscreen {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  max-width: none;
+  z-index: 9999;
+  overflow: auto;
+  border-radius: 0;
+}
+.quest.wide canvas {
+  max-height: calc(100svh - 220px);
+}
+@media (max-width: 600px) {
+  .quest {
+    padding: 7px;
+    margin: 10px auto;
+  }
+  .quest .story {
+    inset: 0;
+    padding: 10px;
+    gap: 6px;
+    max-height: 100%;
+  }
+  .quest .story > img {
+    width: 42px;
+  }
+  .quest .story h3 {
+    font-size: 16px;
+  }
+  .quest .story p {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .quest .story button,
+  .quest .pad button {
+    padding: 5px;
+    font-size: 14px;
+  }
+  .quest .prologue {
+    background-image:
+      linear-gradient(90deg, #101529eb, #10152a92),
+      url("/game/hiring-quest/scenes/japan.webp");
+  }
+  .quest .toolbar {
+    gap: 1px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .quest:is(.wide, :fullscreen) {
+    padding: 0;
+    display: grid;
+    grid-template-rows: 48px 1fr 44px;
+  }
+  .quest .inventory {
+    margin: 0 6px;
+  }
+  .quest .inventory img {
+    width: 31px;
+  }
+  .quest:is(.wide, :fullscreen) canvas {
+    max-height: calc(100svh - 92px);
+  }
+  .quest:is(.wide, :fullscreen) .pad {
+    position: absolute;
+    bottom: 48px;
+    left: 4px;
+    right: 4px;
+    pointer-events: none;
+  }
+  .quest .pad button {
+    pointer-events: auto;
+    flex: none;
+    min-width: 46px;
+  }
+  .quest .pad button:nth-child(2) {
+    margin-right: auto;
+  }
+  .quest:not([data-mode="Playing"]) .pad {
+    visibility: hidden;
+  }
+  .quest .story {
+    inset: 0;
+    max-height: 100%;
+    padding: 8px;
+  }
+  .quest .story p {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quest .story,
+  .quest .ending,
+  .quest[data-mode="Transition"] .curtain,
+  .quest .owned {
+    animation: quest-in 0.38s ease-out;
+  }
+  @keyframes quest-in {
+    from {
+      opacity: 0;
+      filter: brightness(1.7);
+    }
+  }
 }
