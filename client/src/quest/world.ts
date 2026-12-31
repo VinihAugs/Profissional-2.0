@@ -36,7 +36,7 @@ export function scenery(
   }
   if (n === 1) {
     for (let x = 990; x < 1350; x += 120) {
-      rect(x, 41, 118, 115, 0x472733, 0.9);
+      rect(x, 41, 118, 115, 0x472733, 0.65);
       for (let y = 50; y <= 120; y += 32) {
         for (let k = 6; k < 112; k += 10)
           rect(
@@ -52,7 +52,7 @@ export function scenery(
   }
   if (l.interior) {
     const x = l.interior;
-    rect(x, 0, l.width - x, 396, 0x12213c, 0.78);
+    rect(x, 0, l.width - x, 396, 0x12213c, 0.35);
     for (let k = x; k < l.width; k += 148) {
       rect(k, 55, 141, 191, 0x8ed4ff, 0.16);
       rect(k, 54, 141, 3, l.trim, 0.7);

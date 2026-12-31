@@ -72,18 +72,6 @@ export function start(
         level = levels[n],
         view = this.scale.width;
       const draw = scenery(this, level, n, reduced);
-      const label = this.add.text(
-        level.sign,
-        n === 1 ? 10 : 96,
-        level.place[session.language],
-        {
-          fontFamily: "sans-serif",
-          fontSize: "17px",
-          backgroundColor: "#152137",
-          color: "#ffe4aa",
-          padding: { x: 10, y: 6 },
-        },
-      );
       const [gx, gy] = level.goal;
       const halo = this.add
         .circle(gx, gy - 42, 36, 0x261c32, 0.74)
@@ -134,7 +122,6 @@ export function start(
         if (hero.anims.isPaused) hero.anims.resume();
         const dt = Math.min(delta, 45) / 1000;
         elapsed += dt;
-        label.setText(level.place[session.language]);
         parent.dataset.x = String(Math.round(hero.x));
         parent.dataset.y = String(Math.round(hero.y));
         parent.dataset.checkpoint = String(checkpoint);
