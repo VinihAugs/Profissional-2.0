@@ -1,4 +1,8 @@
-# The Hiring Quest · revisão narrativa
+# The Hiring Quest
+
+A [revisão gráfica V3](quest-v3/README.md) contém as animações atuais, os novos cenários e os resultados de validação. A auditoria e as limitações abaixo registram a versão anterior.
+
+## Histórico da revisão narrativa V2
 
 Abra `/lab/the-hiring-quest` pelo Creative Lab. A/D ou setas movem, Shift acelera, Espaço salta e Esc pausa. Solte e pressione novamente para cada salto. Na tela sensível ao toque, mantenha a direção enquanto toca em pular. A coleta é automática ao aterrissar junto ao objeto. Use o botão do diálogo para revelar o texto completo ou avançar e Pular para dispensá-lo.
 
