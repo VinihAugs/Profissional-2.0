@@ -131,3 +131,36 @@ test("Turnstile checks hostname and action with mocked fetch", async (t) => {
   hostname = "other";
   assert.equal(await verify("test"), false);
 });
+
+test("quest animation manifest matches the RGBA sheets and playable frame ranges", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const root = "client/public/game/hiring-quest/";
+  const manifest: Record<string, import("../client/src/quest/poses").Sheet> =
+    JSON.parse(await readFile(root + "manifest.json", "utf8"));
+  for (const key of [
+    "idle",
+    "walk",
+    "run",
+    "jump",
+    "interact",
+    "death",
+    "victory",
+  ]) {
+    const sheet = manifest[key],
+      png = await readFile(root + sheet.file);
+    assert.equal(png.readUInt32BE(16), sheet.frameWidth * sheet.frames, key);
+    assert.equal(png.readUInt32BE(20), sheet.frameHeight, key);
+    assert.equal(png[25], 6, key);
+    assert.ok(sheet.scale > 0 && sheet.fps > 0);
+    assert.ok(sheet.origin.every((v) => v >= 0 && v <= 1));
+    for (const frame of sheet.sequence ?? [])
+      assert.ok(
+        Number.isInteger(frame) && frame >= 0 && frame < sheet.frames,
+        key,
+      );
+    for (const [index, adjust] of Object.entries(sheet.adjust ?? {})) {
+      assert.ok(+index >= 0 && +index < sheet.frames);
+      assert.ok((adjust.top ?? 0) < (adjust.bottom ?? sheet.frameHeight));
+    }
+  }
+});

@@ -8,12 +8,7 @@ import {
   initial,
   type Progress,
 } from "./state";
-type Sheet = {
-  frameWidth: number;
-  frameHeight: number;
-  frames: number;
-  fps: number;
-};
+import { bindPoses, type Sheet } from "./poses";
 import { levels } from "./levels";
 import { scenery } from "./world";
 import type { Mode, Session } from "./session";
@@ -42,7 +37,7 @@ export function start(
         "filecomplete-json-poses",
         (_key: string, _type: string, data: Record<string, Sheet>) => {
           for (const [key, sheet] of Object.entries(data))
-            this.load.spritesheet(key, root + "sprites/" + key + ".png", sheet);
+            this.load.spritesheet(key, root + sheet.file, sheet);
         },
       );
       stages.forEach((k) => this.load.image(k, root + "scenes/" + k + ".webp"));
@@ -57,12 +52,12 @@ export function start(
           key,
           frames: this.anims.generateFrameNumbers(
             key,
-            key === "run"
-              ? { frames: [1, 2, 3, 4, 5, 6, 7] }
+            sheet.sequence
+              ? { frames: sheet.sequence }
               : { end: sheet.frames - 1 },
           ),
           frameRate: sheet.fps,
-          repeat: ["jump", "interact", "victory"].includes(key) ? 0 : -1,
+          repeat: ["idle", "walk", "run"].includes(key) ? -1 : 0,
         });
       }
       this.scene.start("play");
@@ -103,7 +98,12 @@ export function start(
       const exit = this.add
         .text(level.exit, ey - 55, "←", { fontSize: "42px", color: "#ffdb94" })
         .setOrigin(0.5);
-      const hero = this.add.sprite(48, 340, "idle").setOrigin(0.5, 122 / 128);
+      const hero = this.add.sprite(48, 340, "idle");
+      const sheets: Record<string, Sheet> = this.cache.json.get("poses");
+      bindPoses(hero, sheets, reduced);
+      const deathDuration =
+        (sheets.death.sequence?.length ?? sheets.death.frames) /
+        sheets.death.fps;
       const camera = this.cameras.main.setBounds(0, 0, level.width, 396);
       let vy = 0,
         grounded = true,
@@ -124,7 +124,6 @@ export function start(
       }
       function play(key: string) {
         hero.play(key, true);
-        hero.setScale(key === "victory" ? 0.87 : 1);
       }
       enter("Playing");
       this.update = (_time: number, delta: number) => {
@@ -153,8 +152,9 @@ export function start(
           return;
         }
         if (mode === "Dying") {
-          const t = Math.min(1, elapsed / 0.7);
-          hero.alpha = 1 - t;
+          const t = Math.min(1, elapsed / (deathDuration + 0.35));
+          hero.alpha =
+            1 - Phaser.Math.Clamp((elapsed - deathDuration) / 0.35, 0, 1);
           if (!reduced)
             sparks.forEach((p, j) =>
               p
@@ -257,6 +257,8 @@ export function start(
         );
         if (hero.y > 384) {
           vy = 0;
+          hero.y = 384;
+          play("death");
           enter("Dying");
           return;
         }

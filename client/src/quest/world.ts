@@ -12,7 +12,9 @@ export function scenery(
     .image(0, 0, stages[n])
     .setOrigin(0)
     .setScrollFactor(0);
-  image.setDisplaySize(Math.max(view + 44, 660), 396);
+  // Keep the painted aspect ratio and leave the source sheet border off camera.
+  image.setScale(Math.max((view + 24) / image.width, 414 / image.height));
+  image.y = -17;
   for (const layer of l.layers ?? [])
     scene.add
       .image(0, 0, layer.texture)

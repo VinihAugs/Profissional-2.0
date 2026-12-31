@@ -1,4 +1,4 @@
-export const stages = ["home", "university", "japan", "technology"] as const;
+export const stages = ["home", "university", "japan", "office"] as const;
 export const items = ["pen", "notebook", "laptop", "contract"] as const;
 export const root = "/game/hiring-quest/";
 export function initial() {
